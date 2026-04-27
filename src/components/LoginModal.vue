@@ -22,7 +22,9 @@ watch(
       nextTick(() => {
         // Focus username input if visible, else password
         if (store.systemConfig.authMode === "multi") {
-          const input = document.querySelector('input[placeholder="用户名"]') as HTMLInputElement;
+          const input = document.querySelector(
+            'input[placeholder="用户名"]',
+          ) as HTMLInputElement;
           if (input) input.focus();
           else inputRef.value?.focus();
         } else {
@@ -87,7 +89,10 @@ const handleSubmit = async () => {
                 : "🔒 用户登录"
           }}
         </h3>
-        <button @click="close" class="text-gray-400 hover:text-gray-600 text-2xl leading-none">
+        <button
+          @click="close"
+          class="text-gray-400 hover:text-gray-600 text-2xl leading-none"
+        >
           &times;
         </button>
       </div>
@@ -122,7 +127,10 @@ const handleSubmit = async () => {
           {{ isRegister ? "注 册" : "登 录" }}
         </button>
 
-        <div class="mt-4 text-center" v-if="store.systemConfig.authMode === 'multi'">
+        <div
+          class="mt-4 text-center"
+          v-if="store.systemConfig.authMode === 'multi'"
+        >
           <button
             @click="isRegister = !isRegister"
             class="text-sm text-gray-500 hover:text-gray-800 hover:underline transition-colors"

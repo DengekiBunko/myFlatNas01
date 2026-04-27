@@ -11,6 +11,18 @@ import os from "os";
 import multer from "multer";
 import Docker from "dockerode";
 import si from "systeminformation";
+import {
+  initDatabase,
+  upsertUser,
+  getUserFromDB,
+  upsertSystemConfig,
+  getSystemConfigFromDB,
+  upsertVisitorStats,
+  upsertAmapStats,
+  upsertConfigVersion,
+  deleteConfigVersion,
+  getAllUsersFromDB,
+} from "./db.js";
 
 const rssParser = new RSSParser();
 const socketPath =
@@ -35,7 +47,7 @@ const io = new Server(httpServer, {
 
 import crypto from "crypto";
 
-const PORT = 3000;
+const PORT = process.env.PORT || 7860;
 const SECRET_KEY = process.env.SECRET_KEY || crypto.randomBytes(32).toString("hex");
 
 if (!process.env.SECRET_KEY) {
@@ -137,7 +149,22 @@ async function ensureInit() {
   await ensureDir(MOBILE_BACKGROUNDS_DIR);
   await ensureDir(CONFIG_VERSIONS_DIR);
 
-  // Load System Config
+  // Initialize database if TiDB is configured
+  await initDatabase();
+
+  // Load System Config - try DB first if configured
+  try {
+    if (process.env.DB_HOST) {
+      const dbConfig = await getSystemConfigFromDB();
+      if (dbConfig) {
+        systemConfig = dbConfig;
+        await fs.writeFile(SYSTEM_CONFIG_FILE, JSON.stringify(systemConfig, null, 2));
+      }
+    }
+  } catch (e) {
+    console.warn("[Init] Could not load config from DB, using file:", e.message);
+  }
+
   try {
     const sysContent = await fs.readFile(SYSTEM_CONFIG_FILE, "utf-8");
     systemConfig = JSON.parse(sysContent);
@@ -146,7 +173,7 @@ async function ensureInit() {
   }
 
   // Migration Logic based on Auth Mode
-  const adminFile = path.join(USERS_DIR, "admin.json");
+  const adminFile = getUserFile("admin");
 
   if (systemConfig.authMode === "single") {
     // Single Mode: We prefer data.json
@@ -182,16 +209,49 @@ async function ensureInit() {
     }
   }
 
-  // Load Admin Data (Active File)
-  const activeAdminFile = getUserFile("admin");
+  // Load Admin Data (Active File) - try DB first if configured
+  let adminData = null;
   try {
-    const content = await fs.readFile(activeAdminFile, "utf-8");
-    cachedUsersData["admin"] = JSON.parse(content);
-  } catch {
-    // Create default admin
-    const initData = await getDefaultData();
-    await fs.writeFile(activeAdminFile, JSON.stringify(initData, null, 2));
-    cachedUsersData["admin"] = initData;
+    if (process.env.DB_HOST) {
+      adminData = await getUserFromDB("admin");
+    }
+  } catch (e) {
+    console.warn("[Init] Could not load admin from DB:", e.message);
+  }
+
+  // If not in DB, try file
+  if (!adminData) {
+    try {
+      const content = await fs.readFile(adminFile, "utf-8");
+      adminData = JSON.parse(content);
+    } catch {
+      // Create default admin
+      adminData = await getDefaultData();
+    }
+  }
+
+  // Handle ADMIN_USER and ADMIN_PASSWORD environment variables
+  if (process.env.ADMIN_USER || process.env.ADMIN_PASSWORD) {
+    const adminUsername = process.env.ADMIN_USER || "admin";
+    const adminPassword = process.env.ADMIN_PASSWORD || "admin";
+
+    console.log(`[Init] ADMIN_USER/ADMIN_PASSWORD detected, setting admin credentials...`);
+
+    const hash = await bcrypt.hash(adminPassword, 10);
+    adminData.password = hash;
+
+    // Update the admin file path based on username
+    const targetAdminFile = getUserFile(adminUsername);
+    cachedUsersData[adminUsername] = adminData;
+    await atomicWrite(targetAdminFile, JSON.stringify(adminData, null, 2));
+    await upsertUser(adminUsername, adminData);
+
+    console.log(`[Init] Admin credentials updated for user: ${adminUsername}`);
+  } else {
+    // Normal initialization
+    cachedUsersData["admin"] = adminData;
+    await atomicWrite(adminFile, JSON.stringify(adminData, null, 2));
+    await upsertUser("admin", adminData);
   }
 }
 
@@ -501,6 +561,7 @@ app.post("/api/system-config", authenticateToken, async (req, res) => {
   if (authMode && (authMode === "single" || authMode === "multi")) {
     systemConfig.authMode = authMode;
     await atomicWrite(SYSTEM_CONFIG_FILE, JSON.stringify(systemConfig, null, 2));
+    await upsertSystemConfig(systemConfig);
     res.json({ success: true, systemConfig });
   } else {
     res.status(400).json({ error: "Invalid config" });
@@ -516,16 +577,28 @@ app.get("/api/data", authenticateToken, async (req, res) => {
 
     // Check cache
     if (!cachedUsersData[username]) {
-      const filePath = getUserFile(username);
-      try {
-        const json = await fs.readFile(filePath, "utf-8");
-        cachedUsersData[username] = JSON.parse(json);
-      } catch {
-        if (username === "admin") {
-          // Should not happen if ensureInit works
-          return res.status(500).json({ error: "Admin data missing" });
+      // Try DB first if configured
+      let userData = null;
+      if (process.env.DB_HOST) {
+        userData = await getUserFromDB(username);
+      }
+
+      if (!userData) {
+        const filePath = getUserFile(username);
+        try {
+          const json = await fs.readFile(filePath, "utf-8");
+          userData = JSON.parse(json);
+        } catch {
+          if (username === "admin") {
+            // Should not happen if ensureInit works
+            return res.status(500).json({ error: "Admin data missing" });
+          }
+          return res.status(404).json({ error: "User data not found" });
         }
-        return res.status(404).json({ error: "User data not found" });
+      }
+
+      if (userData) {
+        cachedUsersData[username] = userData;
       }
     }
 
@@ -584,16 +657,25 @@ app.post("/api/login", async (req, res) => {
   // Let's keep existing behavior: default to "admin" if undefined, but frontend should handle it.
   if (!username) username = "admin";
 
-  // Load user data
+  // Load user data - try DB first if configured
   if (!cachedUsersData[username]) {
-    const filePath = getUserFile(username);
-    try {
-      const json = await fs.readFile(filePath, "utf-8");
-      cachedUsersData[username] = JSON.parse(json);
-    } catch {
-      // User not found
-      recordFailedAttempt(ip);
-      return res.status(401).json({ error: "User not found or password incorrect" });
+    let userData = null;
+    if (process.env.DB_HOST) {
+      userData = await getUserFromDB(username);
+    }
+    if (!userData) {
+      const filePath = getUserFile(username);
+      try {
+        const json = await fs.readFile(filePath, "utf-8");
+        userData = JSON.parse(json);
+      } catch {
+        // User not found
+        recordFailedAttempt(ip);
+        return res.status(401).json({ error: "User not found or password incorrect" });
+      }
+    }
+    if (userData) {
+      cachedUsersData[username] = userData;
     }
   }
 
@@ -611,6 +693,7 @@ app.post("/api/login", async (req, res) => {
         userData.password = hash;
         cachedUsersData[username] = userData;
         await atomicWrite(getUserFile(username), JSON.stringify(userData, null, 2));
+        await upsertUser(username, userData);
       }
     }
   } catch {
@@ -689,6 +772,7 @@ app.post("/api/config-versions", authenticateToken, async (req, res) => {
       rssCategories: adminData.rssCategories || [],
     };
     await atomicWrite(filePath, JSON.stringify(snapshot, null, 2));
+    await upsertConfigVersion(filename, safeLabel, snapshot);
     res.json({ success: true, id: filename });
   } catch (err) {
     console.error("[ConfigVersions][Save]", err);
@@ -712,6 +796,7 @@ app.post("/api/config-versions/restore", authenticateToken, async (req, res) => 
     const finalData = { ...data, password: current.password };
     cachedUsersData["admin"] = finalData;
     await atomicWrite(activeFile, JSON.stringify(finalData, null, 2));
+    await upsertUser("admin", finalData);
     res.json({ success: true });
   } catch (err) {
     console.error("[ConfigVersions][Restore]", err);
@@ -729,6 +814,7 @@ app.delete("/api/config-versions/:id", authenticateToken, async (req, res) => {
     if (!id || typeof id !== "string") return res.status(400).json({ error: "Missing id" });
     const filePath = path.join(CONFIG_VERSIONS_DIR, path.basename(id));
     await fs.unlink(filePath).catch(() => {});
+    await deleteConfigVersion(id);
     res.json({ success: true });
   } catch (err) {
     console.error("[ConfigVersions][Delete]", err);
@@ -744,38 +830,6 @@ app.post("/api/register", async (req, res) => {
 
   const { username, password } = req.body;
   if (!username || !password) return res.status(400).json({ error: "Missing fields" });
-
-  // Admin creating user bypasses checks? No, user limit applies to everyone unless admin forces it?
-  // Let's stick to the rule: user limit is global.
-  // Unless we want admin to be able to add users even if limit reached? Maybe not for now.
-
-  // Check user limit
-  try {
-    const files = await fs.readdir(USERS_DIR);
-    const userCount = files.filter((f) => f.endsWith(".json")).length;
-
-    if (userCount >= 5) {
-      // Check license
-      const licenseFile = path.join(DATA_DIR, "license.key");
-      const LICENSE_KEY_CONTENT = "FLATNAS-VIP-UNLIMITED-2025";
-      try {
-        const licenseContent = await fs.readFile(licenseFile, "utf-8");
-        if (licenseContent.trim() !== LICENSE_KEY_CONTENT) {
-          throw new Error("Invalid license");
-        }
-      } catch {
-        return res.status(403).json({
-          error:
-            "注册失败：已达到最大用户限制（5个）。如需无限用户权限，请联系管理员部署授权密钥 (license.key)。",
-        });
-      }
-    }
-  } catch (err) {
-    console.error("Error checking user limit:", err);
-    if (!res.headersSent) {
-      return res.status(500).json({ error: "Internal error checking user limits" });
-    }
-  }
 
   const safeUsername = username.replace(/[^a-zA-Z0-9_-]/g, "");
   if (safeUsername !== username || username.length < 3) {
@@ -795,6 +849,7 @@ app.post("/api/register", async (req, res) => {
 
   cachedUsersData[username] = initData;
   await atomicWrite(filePath, JSON.stringify(initData, null, 2));
+  await upsertUser(username, initData);
 
   res.json({ success: true });
 });
@@ -807,6 +862,14 @@ app.get("/api/admin/users", authenticateToken, async (req, res) => {
   }
 
   try {
+    // Try DB first if configured
+    if (process.env.DB_HOST) {
+      const dbUsers = await getAllUsersFromDB();
+      if (dbUsers.length > 0) {
+        return res.json({ users: dbUsers });
+      }
+    }
+    // Fallback to file system
     const files = await fs.readdir(USERS_DIR);
     const users = files.filter((f) => f.endsWith(".json")).map((f) => f.replace(".json", ""));
     res.json({ users });
@@ -830,6 +893,15 @@ app.delete("/api/admin/users/:username", authenticateToken, async (req, res) => 
   try {
     await fs.unlink(filePath);
     delete cachedUsersData[targetUser];
+    // Also delete from DB if configured
+    if (process.env.DB_HOST) {
+      try {
+        const pool = getPool();
+        await pool.query("DELETE FROM users WHERE username = ?", [targetUser]);
+      } catch (e) {
+        console.warn(`[DB] Could not delete user ${targetUser}:`, e.message);
+      }
+    }
     res.json({ success: true });
   } catch {
     res.status(500).json({ error: "Failed to delete user" });
@@ -843,7 +915,6 @@ app.post("/api/admin/users", authenticateToken, async (req, res) => {
   }
   // Reuse register logic but authenticated
   // We can just call the register endpoint internally or duplicate logic?
-  // Let's reuse logic by calling a helper or just invoking the handler if we refactored.
   // For simplicity, I'll copy the core logic here but skip the authMode check since admin can add users in multi mode.
   // Wait, if authMode is single, admin shouldn't be adding users anyway?
   // The requirement says "admin can manage accounts", implies multi-user mode.
@@ -854,28 +925,6 @@ app.post("/api/admin/users", authenticateToken, async (req, res) => {
 
   const { username, password } = req.body;
   if (!username || !password) return res.status(400).json({ error: "Missing fields" });
-
-  // Check user limit
-  try {
-    const files = await fs.readdir(USERS_DIR);
-    const userCount = files.filter((f) => f.endsWith(".json")).length;
-
-    if (userCount >= 5) {
-      const licenseFile = path.join(DATA_DIR, "license.key");
-      const LICENSE_KEY_CONTENT = "FLATNAS-VIP-UNLIMITED-2025";
-      try {
-        const licenseContent = await fs.readFile(licenseFile, "utf-8");
-        if (licenseContent.trim() !== LICENSE_KEY_CONTENT) throw new Error();
-      } catch {
-        return res.status(403).json({
-          error:
-            "注册失败：已达到最大用户限制（5个）。如需无限用户权限，请联系管理员部署授权密钥 (license.key)。",
-        });
-      }
-    }
-  } catch {
-    if (!res.headersSent) return res.status(500).json({ error: "Internal error" });
-  }
 
   const safeUsername = username.replace(/[^a-zA-Z0-9_-]/g, "");
   if (safeUsername !== username || username.length < 3) {
@@ -894,31 +943,15 @@ app.post("/api/admin/users", authenticateToken, async (req, res) => {
   initData.password = await bcrypt.hash(password, 10);
   cachedUsersData[username] = initData;
   await atomicWrite(filePath, JSON.stringify(initData, null, 2));
+  await upsertUser(username, initData);
 
   res.json({ success: true });
 });
 
-// Upload License Key
+// Upload License Key - DEPRECATED (kept for backward compatibility)
 app.post("/api/admin/license", authenticateToken, async (req, res) => {
-  if (!req.user || req.user.username !== "admin") {
-    return res.status(403).json({ error: "Unauthorized" });
-  }
-  const { key } = req.body;
-  if (!key) return res.status(400).json({ error: "Missing key" });
-
-  // Validate key format if needed, but for now just save
-  // The valid key is "FLATNAS-VIP-UNLIMITED-2025"
-  if (key.trim() !== "FLATNAS-VIP-UNLIMITED-2025") {
-    return res.status(400).json({ error: "Invalid license key" });
-  }
-
-  try {
-    const licenseFile = path.join(DATA_DIR, "license.key");
-    await fs.writeFile(licenseFile, key.trim());
-    res.json({ success: true });
-  } catch {
-    res.status(500).json({ error: "Failed to save license key" });
-  }
+  // Return success without doing anything - license check removed
+  res.json({ success: true, message: "License system removed" });
 });
 
 // Add Bookmark
@@ -1067,6 +1100,7 @@ app.post("/api/data", authenticateToken, async (req, res) => {
 
     cachedUsersData[username] = data;
     await atomicWrite(getUserFile(username), JSON.stringify(data, null, 2));
+    await upsertUser(username, data);
     res.json({ success: true });
   } catch (err) {
     console.error("[Import Failed]:", err);
@@ -1111,6 +1145,7 @@ app.post("/api/save", authenticateToken, async (req, res) => {
 
     cachedUsersData[username] = body;
     await atomicWrite(getUserFile(username), JSON.stringify(body, null, 2));
+    await upsertUser(username, body);
 
     // Notify other clients
     io.emit("data-updated", { username, source: "save-api" });
@@ -1286,6 +1321,7 @@ async function incrementAmapCount() {
     stats.today += 1;
 
     await fs.writeFile(AMAP_STATS_FILE, JSON.stringify(stats));
+    await upsertAmapStats(stats);
   } catch (e) {
     console.error("Failed to update AMap stats:", e);
   }
@@ -1576,6 +1612,7 @@ app.post("/api/data/import", authenticateToken, async (req, res) => {
     }
     cachedUsersData[username] = data;
     await atomicWrite(getUserFile(username), JSON.stringify(data, null, 2));
+    await upsertUser(username, data);
     res.json({ success: true });
   } catch (err) {
     console.error("[Import Failed]:", err);
@@ -1593,6 +1630,7 @@ app.post("/api/reset", authenticateToken, async (req, res) => {
     initData.password = cachedUsersData[username].password;
     cachedUsersData[username] = initData;
     await atomicWrite(getUserFile(username), JSON.stringify(initData, null, 2));
+    await upsertUser(username, initData);
     res.json({ success: true });
   } catch {
     res.status(500).json({ error: "Failed to reset" });
@@ -1882,6 +1920,7 @@ app.post("/api/visitor/track", async (req, res) => {
 
   // Save async (don't await to be fast)
   atomicWrite(VISITOR_FILE, JSON.stringify(visitorStats)).catch(console.error);
+  upsertVisitorStats(visitorStats).catch(console.error);
 
   res.json({
     success: true,

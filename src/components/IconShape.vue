@@ -44,18 +44,24 @@ const isSvg = computed(() => {
   return !!s && s.trim().startsWith("<svg");
 });
 
-const textScale = computed(() => ((props.size ?? 48) >= 48 ? 0.52 : 0.56) * scaleVal.value);
+const textScale = computed(
+  () => ((props.size ?? 48) >= 48 ? 0.52 : 0.56) * scaleVal.value,
+);
 
 const resolvedFillClass = computed(() => {
   const cls = props.bgClass || "fill-gray-100";
-  if (cls.startsWith("#") || cls.startsWith("rgb") || cls.startsWith("hsl")) return "";
+  if (cls.startsWith("#") || cls.startsWith("rgb") || cls.startsWith("hsl"))
+    return "";
   if (cls.includes("bg-")) return cls.replace(/\bbg-/g, "fill-");
   return cls;
 });
 
 const fillStyle = computed(() => {
   const cls = props.bgClass;
-  if (cls && (cls.startsWith("#") || cls.startsWith("rgb") || cls.startsWith("hsl"))) {
+  if (
+    cls &&
+    (cls.startsWith("#") || cls.startsWith("rgb") || cls.startsWith("hsl"))
+  ) {
     return { fill: cls };
   }
   return {};

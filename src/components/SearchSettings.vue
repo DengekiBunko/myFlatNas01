@@ -18,7 +18,9 @@ const addSearchEngine = () => {
 };
 
 const removeSearchEngine = (key: string) => {
-  const list = (store.appConfig.searchEngines || []).filter((e: SearchEngine) => e.key !== key);
+  const list = (store.appConfig.searchEngines || []).filter(
+    (e: SearchEngine) => e.key !== key,
+  );
   store.appConfig.searchEngines = list;
   if (store.appConfig.defaultSearchEngine === key) {
     store.appConfig.defaultSearchEngine = list[0]?.key || "";
@@ -28,7 +30,9 @@ const removeSearchEngine = (key: string) => {
 
 <template>
   <div class="space-y-6">
-    <h4 class="text-lg font-bold mb-2 text-gray-800 border-l-4 border-blue-500 pl-3">
+    <h4
+      class="text-lg font-bold mb-2 text-gray-800 border-l-4 border-blue-500 pl-3"
+    >
       搜索引擎设置
     </h4>
     <div class="text-xs text-gray-500 mb-2">
@@ -80,7 +84,9 @@ const removeSearchEngine = (key: string) => {
               }"
             >
               <span>{{
-                store.appConfig.defaultSearchEngine === e.key ? "当前默认" : "设为默认"
+                store.appConfig.defaultSearchEngine === e.key
+                  ? "当前默认"
+                  : "设为默认"
               }}</span>
               <input
                 type="radio"

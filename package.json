@@ -31,6 +31,7 @@
     "jsonwebtoken": "^9.0.3",
     "lunar-javascript": "^1.7.7",
     "multer": "^2.0.2",
+    "mysql2": "^3.11.0",
     "pinia": "^3.0.4",
     "rss-parser": "^3.13.0",
     "smooth-corners": "^1.1.0",

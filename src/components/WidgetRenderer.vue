@@ -38,12 +38,21 @@ defineProps<{
   <IframeWidget v-else-if="widget.type === 'iframe'" :widget="widget" />
   <BookmarkWidget v-else-if="widget.type === 'bookmarks'" :widget="widget" />
   <HotWidget v-else-if="widget.type === 'hot'" :widget="widget" />
-  <ClockWeatherWidget v-else-if="widget.type === 'clockweather'" :widget="widget" />
+  <ClockWeatherWidget
+    v-else-if="widget.type === 'clockweather'"
+    :widget="widget"
+  />
   <RssWidget v-else-if="widget.type === 'rss'" :widget="widget" />
   <DockerWidget v-else-if="widget.type === 'docker'" :widget="widget" />
-  <SystemStatusWidget v-else-if="widget.type === 'system-status'" :widget="widget" />
+  <SystemStatusWidget
+    v-else-if="widget.type === 'system-status'"
+    :widget="widget"
+  />
   <CustomCssWidget v-else-if="widget.type === 'custom-css'" :widget="widget" />
-  <div v-else class="flex items-center justify-center h-full bg-red-50 text-red-500 text-xs p-2">
+  <div
+    v-else
+    class="flex items-center justify-center h-full bg-red-50 text-red-500 text-xs p-2"
+  >
     Unknown: {{ widget.type }} ({{ widget.id }})
   </div>
 </template>

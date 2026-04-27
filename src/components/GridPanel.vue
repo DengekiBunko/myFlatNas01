@@ -1,5 +1,13 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, computed, watch, nextTick, toRef } from "vue";
+import {
+  ref,
+  onMounted,
+  onUnmounted,
+  computed,
+  watch,
+  nextTick,
+  toRef,
+} from "vue";
 import { VueDraggable } from "vue-draggable-plus";
 import { GridLayout, GridItem } from "grid-layout-plus";
 import { useStorage } from "@vueuse/core";
@@ -50,7 +58,10 @@ const currentGroupId = ref<string>("");
 const isLanMode = ref(false);
 const latency = ref(0);
 const isChecking = ref(true);
-const forceMode = useStorage<"auto" | "lan" | "wan">("flat-nas-network-mode", "auto");
+const forceMode = useStorage<"auto" | "lan" | "wan">(
+  "flat-nas-network-mode",
+  "auto",
+);
 
 const effectiveIsLan = computed(() => {
   if (forceMode.value === "lan") return true;
@@ -80,8 +91,18 @@ const engines = computed(
         label: "Google",
         urlTemplate: "https://www.google.com/search?q={q}",
       },
-      { id: "bing", key: "bing", label: "Bing", urlTemplate: "https://cn.bing.com/search?q={q}" },
-      { id: "baidu", key: "baidu", label: "百度", urlTemplate: "https://www.baidu.com/s?wd={q}" },
+      {
+        id: "bing",
+        key: "bing",
+        label: "Bing",
+        urlTemplate: "https://cn.bing.com/search?q={q}",
+      },
+      {
+        id: "baidu",
+        key: "baidu",
+        label: "百度",
+        urlTemplate: "https://www.baidu.com/s?wd={q}",
+      },
     ],
 );
 const sessionEngine = ref<string | null>(null);
@@ -90,7 +111,9 @@ const effectiveEngine = computed({
     sessionEngine.value ||
     (store.appConfig.rememberLastEngine
       ? searchEngineStored.value
-      : store.appConfig.defaultSearchEngine || engines.value[0]?.key || "google"),
+      : store.appConfig.defaultSearchEngine ||
+        engines.value[0]?.key ||
+        "google"),
   set: (val: string) => {
     sessionEngine.value = val;
     if (store.appConfig.rememberLastEngine) {
@@ -134,7 +157,10 @@ const processIcon = (iconStr: string) => {
 
 const isInternalNetwork = (url: string) => {
   if (!url) return false;
-  return url.includes("localhost") || /^(192\.168|10\.|172\.(1[6-9]|2\d|3[0-1]))\./.test(url);
+  return (
+    url.includes("localhost") ||
+    /^(192\.168|10\.|172\.(1[6-9]|2\d|3[0-1]))\./.test(url)
+  );
 };
 
 const checkVisible = (obj?: WidgetConfig | NavItem) => {
@@ -312,10 +338,14 @@ const displayGroups = computed(() => {
 
 const cycleWidgetSize = (widget: WidgetConfig) => {
   // 统一为所有组件启用 4x4 尺寸选择器
-  activeResizeWidgetId.value = activeResizeWidgetId.value === widget.id ? null : widget.id;
+  activeResizeWidgetId.value =
+    activeResizeWidgetId.value === widget.id ? null : widget.id;
 };
 
-const handleSizeSelect = (widget: GridLayoutItem, size: { colSpan: number; rowSpan: number }) => {
+const handleSizeSelect = (
+  widget: GridLayoutItem,
+  size: { colSpan: number; rowSpan: number },
+) => {
   const maxCols = deviceKey.value === "mobile" ? 2 : 4;
   const maxRows = 4;
   const min = 1;
@@ -327,7 +357,9 @@ const handleSizeSelect = (widget: GridLayoutItem, size: { colSpan: number; rowSp
   widget.colSpan = nextW;
   widget.rowSpan = nextH;
 
-  const storeWidget = store.widgets.find((w) => w.id === widget.i || w.id === widget.id);
+  const storeWidget = store.widgets.find(
+    (w) => w.id === widget.i || w.id === widget.id,
+  );
   if (storeWidget) {
     storeWidget.colSpan = nextW;
     storeWidget.rowSpan = nextH;
@@ -352,7 +384,9 @@ const handleSizeSelect = (widget: GridLayoutItem, size: { colSpan: number; rowSp
 };
 
 const isEmpireCloudWidget = (type: string) => {
-  return ["bookmarks", "countdown", "rss", "todo", "calendar", "hot"].includes(type);
+  return ["bookmarks", "countdown", "rss", "todo", "calendar", "hot"].includes(
+    type,
+  );
 };
 
 const devtoolsClickCount = ref(0);
@@ -422,10 +456,12 @@ const checkNetwork = async () => {
     latency.value = Math.round(end - start);
     // 判定逻辑优化：只要 Hostname 是内网 IP，或者后端检测到的 Client IP 是内网 IP，都算内网环境
     isLanMode.value =
-      isInternalNetwork(window.location.hostname) || isInternalNetwork(ipInfo.value.clientIp);
+      isInternalNetwork(window.location.hostname) ||
+      isInternalNetwork(ipInfo.value.clientIp);
   } catch {
     isLanMode.value =
-      isInternalNetwork(window.location.hostname) || isInternalNetwork(ipInfo.value.clientIp);
+      isInternalNetwork(window.location.hostname) ||
+      isInternalNetwork(ipInfo.value.clientIp);
   } finally {
     isChecking.value = false;
   }
@@ -466,7 +502,10 @@ const openEditModal = (item: NavItem, groupId?: string) => {
 const handleSave = (payload: { item: NavItem; groupId?: string }) => {
   if (payload.item.id) store.updateItem(payload.item);
   else if (payload.groupId)
-    store.addItem({ ...payload.item, id: Date.now().toString() }, payload.groupId);
+    store.addItem(
+      { ...payload.item, id: Date.now().toString() },
+      payload.groupId,
+    );
 };
 
 // const deleteItem = (id: string) => {
@@ -611,11 +650,17 @@ const fetchContainerStatuses = async () => {
         // Simulate fluctuating stats
         const cpuPercent = Math.min(
           100,
-          Math.max(0, (existing?.stats?.cpuPercent || 30) + (Math.random() - 0.5) * 20),
+          Math.max(
+            0,
+            (existing?.stats?.cpuPercent || 30) + (Math.random() - 0.5) * 20,
+          ),
         );
         const memPercent = Math.min(
           100,
-          Math.max(0, (existing?.stats?.memPercent || 40) + (Math.random() - 0.5) * 10),
+          Math.max(
+            0,
+            (existing?.stats?.memPercent || 40) + (Math.random() - 0.5) * 10,
+          ),
         );
         const memUsage = (memPercent / 100) * 1024 * 1024 * 1024; // Mock 1GB limit
 
@@ -642,7 +687,9 @@ const fetchContainerStatuses = async () => {
   // 2. Try to fetch real data
   // Only fetch if there are container items to update
   const hasDockerItems = store.groups.some((g) =>
-    g.items.some((item) => item.containerId && !item.containerId.startsWith("mock-")),
+    g.items.some(
+      (item) => item.containerId && !item.containerId.startsWith("mock-"),
+    ),
   );
 
   if (!hasDockerItems) {
@@ -659,7 +706,10 @@ const fetchContainerStatuses = async () => {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 10000); // 10s timeout
 
-    const res = await fetch("/api/docker/containers", { headers, signal: controller.signal });
+    const res = await fetch("/api/docker/containers", {
+      headers,
+      signal: controller.signal,
+    });
     clearTimeout(timeoutId);
     const data = await res.json();
     if (data.success) {
@@ -671,7 +721,9 @@ const fetchContainerStatuses = async () => {
         g.items.forEach((item) => {
           if (item.containerId && !item.containerId.startsWith("mock-")) {
             // 检查当前 ID 是否在 liveContainers 中
-            const foundById = liveContainers.find((c) => c.Id === item.containerId);
+            const foundById = liveContainers.find(
+              (c) => c.Id === item.containerId,
+            );
             if (!foundById) {
               // ID 没找到，尝试通过名称匹配
               // 优先使用 item.containerName，如果没有则尝试 item.title（假设标题即容器名）
@@ -679,7 +731,9 @@ const fetchContainerStatuses = async () => {
               const targetName = item.containerName || item.title;
               if (targetName) {
                 const foundByName = liveContainers.find((c) =>
-                  (c.Names || []).some((n) => n.replace(/^\//, "") === targetName),
+                  (c.Names || []).some(
+                    (n) => n.replace(/^\//, "") === targetName,
+                  ),
                 );
                 if (foundByName) {
                   console.log(
@@ -719,8 +773,14 @@ const fetchContainerStatuses = async () => {
             if (dt > 0) {
               rxRate = Math.max(0, (currentNetRx - (prev.netIO?.rx || 0)) / dt);
               txRate = Math.max(0, (currentNetTx - (prev.netIO?.tx || 0)) / dt);
-              readRate = Math.max(0, (currentBlockRead - (prev.blockIO?.read || 0)) / dt);
-              writeRate = Math.max(0, (currentBlockWrite - (prev.blockIO?.write || 0)) / dt);
+              readRate = Math.max(
+                0,
+                (currentBlockRead - (prev.blockIO?.read || 0)) / dt,
+              );
+              writeRate = Math.max(
+                0,
+                (currentBlockWrite - (prev.blockIO?.write || 0)) / dt,
+              );
             }
           }
 
@@ -987,7 +1047,10 @@ const fetchHitokoto = async () => {
     const res = await fetch("https://v1.hitokoto.cn/?c=i&c=d&c=k");
     hitokoto.value = await res.json();
   } catch {
-    hitokoto.value = { hitokoto: "生活原本沉闷，但跑起来就有风。", from: "网络" };
+    hitokoto.value = {
+      hitokoto: "生活原本沉闷，但跑起来就有风。",
+      from: "网络",
+    };
   }
 };
 
@@ -1105,7 +1168,10 @@ const fetchIp = async (force = false) => {
 
 const updateCache = () => {
   // Only cache if we have some meaningful data
-  if (ipInfo.value.displayIp !== "检测中..." && ipInfo.value.baiduLatency !== "...") {
+  if (
+    ipInfo.value.displayIp !== "检测中..." &&
+    ipInfo.value.baiduLatency !== "..."
+  ) {
     localStorage.setItem(
       "flatnas_ip_cache",
       JSON.stringify({
@@ -1178,7 +1244,9 @@ onMounted(() => {
       <div
         v-if="!store.appConfig.empireMode"
         class="absolute inset-0 transition-all duration-500"
-        style="background-image: linear-gradient(to top, #a18cd1 0%, #fbc2eb 100%)"
+        style="
+          background-image: linear-gradient(to top, #a18cd1 0%, #fbc2eb 100%);
+        "
       ></div>
 
       <!-- Empire Mode Background -->
@@ -1196,7 +1264,11 @@ onMounted(() => {
       <!-- Desktop Image Layer -->
       <div
         class="absolute inset-[-20px] bg-cover bg-center bg-no-repeat transition-all duration-300"
-        :class="(store.appConfig.enableMobileWallpaper ?? true) ? 'hidden md:block' : 'block'"
+        :class="
+          (store.appConfig.enableMobileWallpaper ?? true)
+            ? 'hidden md:block'
+            : 'block'
+        "
         v-if="store.appConfig.background"
         :style="{
           backgroundImage: `url('${store.appConfig.background}')`,
@@ -1207,7 +1279,10 @@ onMounted(() => {
       <!-- Mobile Image Layer -->
       <div
         class="absolute inset-[-20px] bg-cover bg-center bg-no-repeat transition-all duration-300 md:hidden"
-        v-if="(store.appConfig.enableMobileWallpaper ?? true) && store.appConfig.mobileBackground"
+        v-if="
+          (store.appConfig.enableMobileWallpaper ?? true) &&
+          store.appConfig.mobileBackground
+        "
         :style="{
           backgroundImage: `url('${store.appConfig.mobileBackground}')`,
           filter: `blur(${store.appConfig.mobileBackgroundBlur ?? 0}px)`,
@@ -1217,7 +1292,11 @@ onMounted(() => {
       <!-- Desktop Mask Layer -->
       <div
         class="absolute inset-0 transition-all duration-300"
-        :class="(store.appConfig.enableMobileWallpaper ?? true) ? 'hidden md:block' : 'block'"
+        :class="
+          (store.appConfig.enableMobileWallpaper ?? true)
+            ? 'hidden md:block'
+            : 'block'
+        "
         :style="{
           backgroundColor: `rgba(0,0,0,${store.appConfig.backgroundMask ?? 0})`,
         }"
@@ -1250,14 +1329,20 @@ onMounted(() => {
         '--card-bg-color': store.appConfig.cardBgColor || 'transparent',
         '--card-border-color': store.appConfig.cardBorderColor || 'transparent',
         paddingLeft:
-          isSidebarEnabled && !isMobile ? (sidebarCollapsed ? '100px' : '288px') : undefined,
+          isSidebarEnabled && !isMobile
+            ? sidebarCollapsed
+              ? '100px'
+              : '288px'
+            : undefined,
       }"
     >
       <div
         class="mx-auto transition-all duration-300"
         :class="store.isExpandedMode ? 'max-w-[95%]' : 'max-w-7xl'"
       >
-        <div class="flex flex-col md:flex-row justify-between items-center mb-10 gap-6 relative">
+        <div
+          class="flex flex-col md:flex-row justify-between items-center mb-10 gap-6 relative"
+        >
           <div
             class="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 flex-shrink-0 z-30 transition-all duration-500"
             :style="{ order: store.appConfig.titleAlign === 'right' ? 2 : 0 }"
@@ -1267,7 +1352,9 @@ onMounted(() => {
               :style="{
                 fontSize: store.appConfig.titleSize + 'px',
                 color: store.appConfig.titleColor,
-                textShadow: store.appConfig.background ? '0 2px 8px rgba(0,0,0,0.5)' : 'none',
+                textShadow: store.appConfig.background
+                  ? '0 2px 8px rgba(0,0,0,0.5)'
+                  : 'none',
               }"
             >
               {{ store.appConfig.customTitle }}
@@ -1279,12 +1366,21 @@ onMounted(() => {
                 @click="toggleForceMode"
                 class="px-3 h-6 rounded-full text-[10px] font-bold transition-all"
                 :class="{
-                  'bg-gray-100 text-gray-400 hover:bg-gray-200': forceMode === 'auto',
-                  'bg-green-100 text-green-600 hover:bg-green-200': forceMode === 'lan',
-                  'bg-blue-100 text-blue-600 hover:bg-blue-200': forceMode === 'wan',
+                  'bg-gray-100 text-gray-400 hover:bg-gray-200':
+                    forceMode === 'auto',
+                  'bg-green-100 text-green-600 hover:bg-green-200':
+                    forceMode === 'lan',
+                  'bg-blue-100 text-blue-600 hover:bg-blue-200':
+                    forceMode === 'wan',
                 }"
               >
-                {{ forceMode === "auto" ? "自动" : forceMode === "lan" ? "强制内网" : "强制外网" }}
+                {{
+                  forceMode === "auto"
+                    ? "自动"
+                    : forceMode === "lan"
+                      ? "强制内网"
+                      : "强制外网"
+                }}
               </button>
               <div
                 class="flex items-center gap-2 px-3 h-full rounded-full text-[10px] font-medium cursor-pointer hover:bg-gray-100 transition-all select-none"
@@ -1300,10 +1396,12 @@ onMounted(() => {
                     class="w-1.5 h-1.5 rounded-full"
                     :class="effectiveIsLan ? 'bg-green-500' : 'bg-blue-500'"
                   ></div>
-                  <span :class="effectiveIsLan ? 'text-green-700' : 'text-blue-700'">{{
-                    effectiveIsLan ? "内网" : "外网"
-                  }}</span
-                  ><span class="text-gray-400 border-l pl-2 ml-1">{{ latency }}ms</span></template
+                  <span
+                    :class="effectiveIsLan ? 'text-green-700' : 'text-blue-700'"
+                    >{{ effectiveIsLan ? "内网" : "外网" }}</span
+                  ><span class="text-gray-400 border-l pl-2 ml-1"
+                    >{{ latency }}ms</span
+                  ></template
                 >
               </div>
               <button
@@ -1346,10 +1444,14 @@ onMounted(() => {
                 class="h-full pl-6 pr-4 rounded-full bg-transparent border-0 text-gray-900 placeholder-gray-500 outline-none"
                 :style="{ width: 'calc(100% - 33.75%)' }"
                 :placeholder="
-                  (engines.find((e) => e.key === effectiveEngine)?.label || '搜索') + ' 搜索...'
+                  (engines.find((e) => e.key === effectiveEngine)?.label ||
+                    '搜索') + ' 搜索...'
                 "
               />
-              <div class="flex items-center justify-end" :style="{ width: '33.75%' }">
+              <div
+                class="flex items-center justify-end"
+                :style="{ width: '33.75%' }"
+              >
                 <select
                   v-model="effectiveEngine"
                   aria-label="搜索引擎"
@@ -1357,7 +1459,9 @@ onMounted(() => {
                   :style="{ width: 'calc(100%)', fontSize: '15px' }"
                   @click.stop
                 >
-                  <option v-for="e in engines" :key="e.key" :value="e.key">{{ e.label }}</option>
+                  <option v-for="e in engines" :key="e.key" :value="e.key">
+                    {{ e.label }}
+                  </option>
                 </select>
               </div>
             </form>
@@ -1368,7 +1472,9 @@ onMounted(() => {
             :style="{ order: store.appConfig.titleAlign === 'right' ? 0 : 2 }"
           >
             <MiniPlayer
-              v-if="checkVisible(store.widgets.find((w) => w.type === 'player'))"
+              v-if="
+                checkVisible(store.widgets.find((w) => w.type === 'player'))
+              "
               key="mini-player-static"
             />
             <button
@@ -1393,7 +1499,9 @@ onMounted(() => {
               @click="isEditMode = !isEditMode"
               class="px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-sm"
               :class="
-                isEditMode ? 'bg-red-500 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'
+                isEditMode
+                  ? 'bg-red-500 text-white'
+                  : 'bg-white text-gray-700 hover:bg-gray-50'
               "
             >
               {{ isEditMode ? "完成" : "编辑" }}
@@ -1406,7 +1514,9 @@ onMounted(() => {
           v-model:layout="layoutData"
           :col-num="isMobile ? 1 : store.isExpandedMode ? 8 : 4"
           :row-height="rowHeight"
-          :is-draggable="isEditMode && deviceKey !== 'mobile' && !activeResizeWidgetId"
+          :is-draggable="
+            isEditMode && deviceKey !== 'mobile' && !activeResizeWidgetId
+          "
           :is-resizable="false"
           :vertical-compact="true"
           :use-css-transforms="true"
@@ -1450,7 +1560,12 @@ onMounted(() => {
               @click.stop="cycleWidgetSize(widget)"
               class="absolute bottom-2 right-2 w-8 h-8 bg-blue-500 text-white rounded-full flex items-center justify-center shadow-lg z-50 hover:bg-blue-600 hover:scale-110 transition-all"
             >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
                 <path
                   stroke-linecap="round"
                   stroke-linejoin="round"
@@ -1463,19 +1578,31 @@ onMounted(() => {
             <SizeSelector
               v-if="isEditMode && activeResizeWidgetId === widget.id"
               :current-col="widget.w || widget.colSpan || 1"
-              :current-row="widget.h || widget.rowSpan || (widget.type === 'bookmarks' ? 2 : 1)"
+              :current-row="
+                widget.h ||
+                widget.rowSpan ||
+                (widget.type === 'bookmarks' ? 2 : 1)
+              "
               @select="(size) => handleSizeSelect(widget, size)"
             />
             <ClockWidget v-if="widget.type === 'clock'" :widget="widget" />
-            <SimpleWeatherWidget v-else-if="widget.type === 'weather'" :widget="widget" />
-            <CalendarWidget v-else-if="widget.type === 'calendar'" :widget="widget" />
+            <SimpleWeatherWidget
+              v-else-if="widget.type === 'weather'"
+              :widget="widget"
+            />
+            <CalendarWidget
+              v-else-if="widget.type === 'calendar'"
+              :widget="widget"
+            />
             <MemoWidget v-else-if="widget.type === 'memo'" :widget="widget" />
             <TodoWidget v-else-if="widget.type === 'todo'" :widget="widget" />
             <CalculatorWidget v-else-if="widget.type === 'calculator'" />
             <div
               v-else-if="widget.type === 'ip'"
               class="w-full h-full p-3 rounded-2xl backdrop-blur border border-white/10 flex flex-col items-center transition-colors text-center"
-              :style="{ backgroundColor: `rgba(168, 85, 247, ${widget.opacity ?? 0.2})` }"
+              :style="{
+                backgroundColor: `rgba(168, 85, 247, ${widget.opacity ?? 0.2})`,
+              }"
             >
               <div
                 v-if="ipInfo.location"
@@ -1486,9 +1613,10 @@ onMounted(() => {
               </div>
               <div class="flex items-center justify-center gap-2 w-full flex-1">
                 <span class="text-[14px] opacity-70 uppercase">IP</span>
-                <span class="text-2xl font-mono font-medium sm:font-bold leading-tight">{{
-                  ipInfo.displayIp
-                }}</span>
+                <span
+                  class="text-2xl font-mono font-medium sm:font-bold leading-tight"
+                  >{{ ipInfo.displayIp }}</span
+                >
               </div>
 
               <div class="flex items-center justify-center gap-2 w-full flex-1">
@@ -1506,25 +1634,46 @@ onMounted(() => {
                 </button>
               </div>
             </div>
-            <CountdownWidget v-else-if="widget.type === 'countdown'" :widget="widget" />
+            <CountdownWidget
+              v-else-if="widget.type === 'countdown'"
+              :widget="widget"
+            />
             <IframeWidget
               v-else-if="widget.type === 'iframe'"
               :widget="widget"
               :is-lan-mode="effectiveIsLan"
               :is-edit-mode="isEditMode"
             />
-            <BookmarkWidget v-else-if="widget.type === 'bookmarks'" :widget="widget" />
+            <BookmarkWidget
+              v-else-if="widget.type === 'bookmarks'"
+              :widget="widget"
+            />
             <HotWidget v-else-if="widget.type === 'hot'" :widget="widget" />
-            <ClockWeatherWidget v-else-if="widget.type === 'clockweather'" :widget="widget" />
+            <ClockWeatherWidget
+              v-else-if="widget.type === 'clockweather'"
+              :widget="widget"
+            />
             <RssWidget v-else-if="widget.type === 'rss'" :widget="widget" />
-            <DockerWidget v-else-if="widget.type === 'docker'" :widget="widget" />
-            <SystemStatusWidget v-else-if="widget.type === 'system-status'" :widget="widget" />
-            <CustomCssWidget v-else-if="widget.type === 'custom-css'" :widget="widget" />
+            <DockerWidget
+              v-else-if="widget.type === 'docker'"
+              :widget="widget"
+            />
+            <SystemStatusWidget
+              v-else-if="widget.type === 'system-status'"
+              :widget="widget"
+            />
+            <CustomCssWidget
+              v-else-if="widget.type === 'custom-css'"
+              :widget="widget"
+            />
           </GridItem>
         </GridLayout>
 
         <Transition name="fade">
-          <div v-if="store.isLogged && isEditMode" class="flex justify-center mb-4 gap-4">
+          <div
+            v-if="store.isLogged && isEditMode"
+            class="flex justify-center mb-4 gap-4"
+          >
             <button
               data-testid="add-group-btn"
               @click="store.addGroup"
@@ -1654,14 +1803,18 @@ onMounted(() => {
 
             <VueDraggable
               :model-value="group.items"
-              @update:model-value="(newItems: NavItem[]) => onGroupItemsChange(group.id, newItems)"
+              @update:model-value="
+                (newItems: NavItem[]) => onGroupItemsChange(group.id, newItems)
+              "
               @end="() => store.saveData()"
               group="apps"
               :animation="200"
               :disabled="!isEditMode || !!searchText"
               class="grid transition-all duration-300 min-h-[100px] rounded-xl"
               :class="
-                isEditMode ? 'bg-white/5 border-2 border-dashed border-white/20 p-2 md:p-4' : ''
+                isEditMode
+                  ? 'bg-white/5 border-2 border-dashed border-white/20 p-2 md:p-4'
+                  : ''
               "
               :style="{
                 gap: getLayoutConfig(group).gap + 'px',
@@ -1676,18 +1829,24 @@ onMounted(() => {
                 @contextmenu="handleContextMenu($event, item, group.id)"
                 class="flex items-center justify-center cursor-pointer transition-all select-none relative group overflow-hidden"
                 :class="[
-                  isEditMode ? 'animate-pulse cursor-move ring-2 ring-blue-400' : '',
-                  (group.cardLayout || store.appConfig.cardLayout) === 'horizontal'
+                  isEditMode
+                    ? 'animate-pulse cursor-move ring-2 ring-blue-400'
+                    : '',
+                  (group.cardLayout || store.appConfig.cardLayout) ===
+                  'horizontal'
                     ? 'flex-row px-4 py-3 gap-3 justify-start'
                     : 'flex-col justify-center',
                   (group.iconShape || store.appConfig.iconShape) === 'circle'
                     ? 'rounded-2xl'
-                    : (group.iconShape || store.appConfig.iconShape) === 'rounded'
+                    : (group.iconShape || store.appConfig.iconShape) ===
+                        'rounded'
                       ? 'rounded-2xl'
-                      : (group.iconShape || store.appConfig.iconShape) === 'leaf'
+                      : (group.iconShape || store.appConfig.iconShape) ===
+                          'leaf'
                         ? 'rounded-tl-3xl rounded-br-3xl rounded-tr-md rounded-bl-md'
                         : 'rounded-lg',
-                  (group.showCardBackground ?? store.appConfig.showCardBackground) === false
+                  (group.showCardBackground ??
+                    store.appConfig.showCardBackground) === false
                     ? ''
                     : 'border backdrop-blur-sm',
                   store.appConfig.mouseHoverEffect === 'lift'
@@ -1701,11 +1860,15 @@ onMounted(() => {
                 :style="{
                   height: getLayoutConfig(group).height + 'px',
                   backgroundColor:
-                    (group.showCardBackground ?? store.appConfig.showCardBackground) === false
+                    (group.showCardBackground ??
+                      store.appConfig.showCardBackground) === false
                       ? 'transparent'
-                      : group.cardBgColor || store.appConfig.cardBgColor || 'var(--card-bg-color)',
+                      : group.cardBgColor ||
+                        store.appConfig.cardBgColor ||
+                        'var(--card-bg-color)',
                   borderColor:
-                    (group.showCardBackground ?? store.appConfig.showCardBackground) === false
+                    (group.showCardBackground ??
+                      store.appConfig.showCardBackground) === false
                       ? 'transparent'
                       : 'var(--card-border-color)',
                 }"
@@ -1733,15 +1896,22 @@ onMounted(() => {
 
                 <!-- Docker Stats Background Bars -->
                 <div
-                  v-if="item.containerId && containerStatuses[item.containerId]?.stats"
+                  v-if="
+                    item.containerId &&
+                    containerStatuses[item.containerId]?.stats
+                  "
                   class="absolute inset-0 z-0 pointer-events-none overflow-hidden rounded-[inherit]"
                 >
                   <!-- CPU Bar (Top, Right to Left) -->
-                  <div class="absolute top-0 right-0 w-full h-1/2 bg-transparent opacity-20">
+                  <div
+                    class="absolute top-0 right-0 w-full h-1/2 bg-transparent opacity-20"
+                  >
                     <div
                       class="absolute top-0 right-0 h-full bg-blue-500 transition-all duration-1000 ease-out"
                       :style="{
-                        width: (containerStatuses[item.containerId]?.stats?.cpuPercent || 0) + '%',
+                        width:
+                          (containerStatuses[item.containerId]?.stats
+                            ?.cpuPercent || 0) + '%',
                       }"
                     ></div>
                   </div>
@@ -1753,11 +1923,15 @@ onMounted(() => {
                   </div>
 
                   <!-- Memory Bar (Bottom, Left to Right) -->
-                  <div class="absolute bottom-0 left-0 w-full h-1/2 bg-transparent opacity-20">
+                  <div
+                    class="absolute bottom-0 left-0 w-full h-1/2 bg-transparent opacity-20"
+                  >
                     <div
                       class="absolute top-0 left-0 h-full bg-green-500 transition-all duration-1000 ease-out"
                       :style="{
-                        width: (containerStatuses[item.containerId]?.stats?.memPercent || 0) + '%',
+                        width:
+                          (containerStatuses[item.containerId]?.stats
+                            ?.memPercent || 0) + '%',
                       }"
                     ></div>
                   </div>
@@ -1778,7 +1952,9 @@ onMounted(() => {
 
                 <div
                   class="relative flex items-center justify-center overflow-hidden flex-shrink-0 transition-all duration-300 relative z-10"
-                  v-if="(group.iconShape || store.appConfig.iconShape) !== 'hidden'"
+                  v-if="
+                    (group.iconShape || store.appConfig.iconShape) !== 'hidden'
+                  "
                   :style="{
                     width: getLayoutConfig(group).iconSize + 'px',
                     height: getLayoutConfig(group).iconSize + 'px',
@@ -1798,12 +1974,18 @@ onMounted(() => {
                     "
                     :icon="processIcon(item.icon || '')"
                     class="transition-all duration-300 relative z-10 w-full h-full"
-                    :class="item.backgroundImage || group.backgroundImage ? 'drop-shadow-lg' : ''"
+                    :class="
+                      item.backgroundImage || group.backgroundImage
+                        ? 'drop-shadow-lg'
+                        : ''
+                    "
                   />
 
                   <!-- Container Status Indicator -->
                   <div
-                    v-if="item.containerId && containerStatuses[item.containerId]"
+                    v-if="
+                      item.containerId && containerStatuses[item.containerId]
+                    "
                     class="absolute -bottom-1 -right-1 w-3 h-3 rounded-full border-2 border-white z-20"
                     :class="
                       containerStatuses[item.containerId]?.state === 'running'
@@ -1816,13 +1998,18 @@ onMounted(() => {
 
                 <!-- Horizontal Mode: 3-Line Custom Text -->
                 <div
-                  v-if="(group.cardLayout || store.appConfig.cardLayout) === 'horizontal'"
+                  v-if="
+                    (group.cardLayout || store.appConfig.cardLayout) ===
+                    'horizontal'
+                  "
                   class="flex-1 flex flex-col h-full justify-center gap-0.5 overflow-hidden relative z-10"
                 >
                   <!-- Line 1 (Top) -->
                   <div
                     :class="[
-                      !item.description1 && !item.description2 && !item.description3
+                      !item.description1 &&
+                      !item.description2 &&
+                      !item.description3
                         ? 'text-left'
                         : 'text-xs',
                       'truncate font-medium leading-tight flex justify-between items-center',
@@ -1832,48 +2019,70 @@ onMounted(() => {
                         item.titleColor ||
                         (item.backgroundImage || group.backgroundImage
                           ? '#ffffff'
-                          : group.cardTitleColor || store.appConfig.cardTitleColor || '#111827'),
+                          : group.cardTitleColor ||
+                            store.appConfig.cardTitleColor ||
+                            '#111827'),
                       textShadow:
                         item.backgroundImage || group.backgroundImage
                           ? '0 1px 2px rgba(0,0,0,0.8)'
                           : 'none',
                       opacity:
-                        item.description1 || (!item.description2 && !item.description3) ? 1 : 0.5,
+                        item.description1 ||
+                        (!item.description2 && !item.description3)
+                          ? 1
+                          : 0.5,
                     }"
                   >
-                    <span class="truncate flex-1">{{ item.description1 || item.title }}</span>
+                    <span class="truncate flex-1">{{
+                      item.description1 || item.title
+                    }}</span>
                   </div>
 
                   <!-- Docker Stats Info -->
                   <div
-                    v-if="item.containerId && containerStatuses[item.containerId]?.stats"
+                    v-if="
+                      item.containerId &&
+                      containerStatuses[item.containerId]?.stats
+                    "
                     class="flex flex-col gap-1 text-xs mt-1 w-full opacity-80 leading-none font-mono"
                     :style="{
                       color:
                         item.titleColor ||
                         (item.backgroundImage || group.backgroundImage
                           ? '#ffffff'
-                          : group.cardTitleColor || store.appConfig.cardTitleColor || '#374151'),
+                          : group.cardTitleColor ||
+                            store.appConfig.cardTitleColor ||
+                            '#374151'),
                       textShadow:
                         item.backgroundImage || group.backgroundImage
                           ? '0 1px 2px rgba(0,0,0,0.8)'
                           : 'none',
                     }"
                   >
-                    <div class="flex justify-between items-center" title="Network I/O (RX/TX)">
+                    <div
+                      class="flex justify-between items-center"
+                      title="Network I/O (RX/TX)"
+                    >
                       <span class="font-bold">NET</span>
                       <span class="font-mono">
                         ↓{{
-                          formatToMB(containerStatuses[item.containerId]?.stats?.netIO?.rx || 0)
+                          formatToMB(
+                            containerStatuses[item.containerId]?.stats?.netIO
+                              ?.rx || 0,
+                          )
                         }}/s
                       </span>
                     </div>
-                    <div class="flex justify-between items-center" title="Block I/O (Read/Write)">
+                    <div
+                      class="flex justify-between items-center"
+                      title="Block I/O (Read/Write)"
+                    >
                       <span class="font-bold">IO</span>
                       <span class="font-mono">
                         R:{{
                           formatToMB(
-                            containerStatuses[item.containerId]?.stats?.blockIO?.read || 0,
+                            containerStatuses[item.containerId]?.stats?.blockIO
+                              ?.read || 0,
                           )
                         }}/s
                       </span>
@@ -1881,7 +2090,9 @@ onMounted(() => {
                   </div>
                   <!-- Fallback Controls if no stats (e.g. stopped) -->
                   <div
-                    v-else-if="item.containerId && (item.allowRestart || item.allowStop)"
+                    v-else-if="
+                      item.containerId && (item.allowRestart || item.allowStop)
+                    "
                     class="flex items-center gap-3 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0 mt-1.5"
                     @click.stop
                   >
@@ -1906,7 +2117,8 @@ onMounted(() => {
                     </button>
                     <button
                       v-if="
-                        item.allowStop && containerStatuses[item.containerId]?.state === 'running'
+                        item.allowStop &&
+                        containerStatuses[item.containerId]?.state === 'running'
                       "
                       @click="handleDockerAction(item, 'stop')"
                       class="p-1.5 hover:bg-red-100 text-red-600 rounded-lg bg-white/80 shadow-sm transition-transform active:scale-95"
@@ -1927,7 +2139,8 @@ onMounted(() => {
                     </button>
                     <button
                       v-if="
-                        item.allowStop && containerStatuses[item.containerId]?.state !== 'running'
+                        item.allowStop &&
+                        containerStatuses[item.containerId]?.state !== 'running'
                       "
                       @click="handleDockerAction(item, 'start')"
                       class="p-1.5 hover:bg-green-100 text-green-600 rounded-lg bg-white/80 shadow-sm transition-transform active:scale-95"
@@ -1955,7 +2168,9 @@ onMounted(() => {
                       color:
                         item.backgroundImage || group.backgroundImage
                           ? '#e5e7eb'
-                          : group.cardTitleColor || store.appConfig.cardTitleColor || '#4b5563',
+                          : group.cardTitleColor ||
+                            store.appConfig.cardTitleColor ||
+                            '#4b5563',
                       textShadow:
                         item.backgroundImage || group.backgroundImage
                           ? '0 1px 2px rgba(0,0,0,0.8)'
@@ -1972,7 +2187,9 @@ onMounted(() => {
                       color:
                         item.backgroundImage || group.backgroundImage
                           ? '#d1d5db'
-                          : group.cardTitleColor || store.appConfig.cardTitleColor || '#6b7280',
+                          : group.cardTitleColor ||
+                            store.appConfig.cardTitleColor ||
+                            '#6b7280',
                       textShadow:
                         item.backgroundImage || group.backgroundImage
                           ? '0 1px 2px rgba(0,0,0,0.8)'
@@ -1993,7 +2210,9 @@ onMounted(() => {
                       item.titleColor ||
                       (item.backgroundImage || group.backgroundImage
                         ? '#ffffff'
-                        : group.cardTitleColor || store.appConfig.cardTitleColor || '#111827'),
+                        : group.cardTitleColor ||
+                          store.appConfig.cardTitleColor ||
+                          '#111827'),
                     textShadow:
                       item.backgroundImage || group.backgroundImage
                         ? '0 2px 4px rgba(0,0,0,0.8)'
@@ -2013,7 +2232,9 @@ onMounted(() => {
       class="w-full z-10 relative shrink-0 px-8 transition-all flex items-center"
       :class="!store.appConfig.footerHeight ? 'py-6' : ''"
       :style="{
-        height: store.appConfig.footerHeight ? store.appConfig.footerHeight + 'px' : 'auto',
+        height: store.appConfig.footerHeight
+          ? store.appConfig.footerHeight + 'px'
+          : 'auto',
         marginBottom: (store.appConfig.footerMarginBottom || 0) + 'px',
       }"
     >
@@ -2042,7 +2263,11 @@ onMounted(() => {
             ></div>
             <span
               class="text-xs font-mono font-bold"
-              :class="store.appConfig.background ? 'text-white shadow-text' : 'text-gray-500'"
+              :class="
+                store.appConfig.background
+                  ? 'text-white shadow-text'
+                  : 'text-gray-500'
+              "
               >{{ store.isConnected ? "LIVE" : "OFFLINE" }}</span
             >
           </div>
@@ -2050,7 +2275,11 @@ onMounted(() => {
           <div
             v-if="store.appConfig.showFooterStats"
             class="flex gap-4 opacity-60 select-none"
-            :class="store.appConfig.background ? 'text-white shadow-text' : 'text-gray-500'"
+            :class="
+              store.appConfig.background
+                ? 'text-white shadow-text'
+                : 'text-gray-500'
+            "
           >
             <div class="flex flex-col gap-1">
               <span>访客记录</span>
@@ -2075,7 +2304,11 @@ onMounted(() => {
             v-if="store.appConfig.footerHtml"
             v-html="store.appConfig.footerHtml"
             class="text-center opacity-60"
-            :class="store.appConfig.background ? 'text-white shadow-text' : 'text-gray-500'"
+            :class="
+              store.appConfig.background
+                ? 'text-white shadow-text'
+                : 'text-gray-500'
+            "
           ></div>
         </div>
 
@@ -2089,14 +2322,22 @@ onMounted(() => {
           >
             <p
               class="font-serif italic mb-1 opacity-70"
-              :class="store.appConfig.background ? 'text-white shadow-text' : 'text-gray-600'"
+              :class="
+                store.appConfig.background
+                  ? 'text-white shadow-text'
+                  : 'text-gray-600'
+              "
               style="font-size: 1.25em"
             >
               “ {{ hitokoto.hitokoto }} ”
             </p>
             <p
               class="opacity-70"
-              :class="store.appConfig.background ? 'text-white/80 shadow-text' : 'text-gray-400'"
+              :class="
+                store.appConfig.background
+                  ? 'text-white/80 shadow-text'
+                  : 'text-gray-400'
+              "
             >
               —— {{ hitokoto.from }}
             </p>
@@ -2106,7 +2347,10 @@ onMounted(() => {
     </footer>
 
     <!-- Group Settings Overlay -->
-    <GroupSettingsModal v-model:show="showGroupSettingsModal" :groupId="activeGroupId" />
+    <GroupSettingsModal
+      v-model:show="showGroupSettingsModal"
+      :groupId="activeGroupId"
+    />
 
     <EditModal
       v-model:show="showEditModal"
@@ -2122,7 +2366,10 @@ onMounted(() => {
       v-if="showContextMenu"
       ref="contextMenuRef"
       class="fixed z-50 bg-white rounded-lg shadow-xl border border-gray-200 py-1 min-w-[120px] overflow-hidden transform transition-all duration-200 origin-top-left"
-      :style="{ top: contextMenuPosition.y + 'px', left: contextMenuPosition.x + 'px' }"
+      :style="{
+        top: contextMenuPosition.y + 'px',
+        left: contextMenuPosition.x + 'px',
+      }"
       @click.stop
     >
       <div
@@ -2143,7 +2390,9 @@ onMounted(() => {
       <!-- Docker Actions -->
       <template v-if="contextMenuItem?.containerId">
         <div
-          v-if="containerStatuses[contextMenuItem.containerId]?.state === 'running'"
+          v-if="
+            containerStatuses[contextMenuItem.containerId]?.state === 'running'
+          "
           @click="
             handleDockerAction(contextMenuItem, 'stop');
             closeContextMenu();
@@ -2197,11 +2446,15 @@ onMounted(() => {
       <div
         class="bg-white rounded-xl shadow-2xl p-6 w-full max-w-sm transform transition-all scale-100 border border-gray-100"
       >
-        <h3 class="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2">
+        <h3
+          class="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2"
+        >
           <span class="text-red-500 text-xl">⚠️</span> 删除确认
         </h3>
         <p class="text-gray-600 mb-6">
-          确定要删除这个{{ deleteType === "group" ? "分组" : "卡片" }}吗？此操作无法撤销。
+          确定要删除这个{{
+            deleteType === "group" ? "分组" : "卡片"
+          }}吗？此操作无法撤销。
         </p>
         <div class="flex justify-end gap-3">
           <button

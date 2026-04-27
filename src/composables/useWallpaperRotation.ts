@@ -12,7 +12,9 @@ export function useWallpaperRotation() {
 
   const fetchWallpapers = async () => {
     try {
-      const res = await fetch(store.appConfig.wallpaperApiPcList || "/api/backgrounds");
+      const res = await fetch(
+        store.appConfig.wallpaperApiPcList || "/api/backgrounds",
+      );
       if (res.ok) pcWallpapers.value = await res.json();
       if (pcWallpapers.value.length === 0) {
         pcWallpapers.value = ["default-wallpaper.svg"];
@@ -27,8 +29,10 @@ export function useWallpaperRotation() {
       }
     } catch (e) {
       console.error("Failed to fetch wallpapers for rotation", e);
-      if (pcWallpapers.value.length === 0) pcWallpapers.value = ["default-wallpaper.svg"];
-      if (mobileWallpapers.value.length === 0) mobileWallpapers.value = ["default-wallpaper.svg"];
+      if (pcWallpapers.value.length === 0)
+        pcWallpapers.value = ["default-wallpaper.svg"];
+      if (mobileWallpapers.value.length === 0)
+        mobileWallpapers.value = ["default-wallpaper.svg"];
     }
   };
 
@@ -37,7 +41,9 @@ export function useWallpaperRotation() {
     if (list.length === 0) return;
 
     const mode =
-      type === "pc" ? store.appConfig.pcRotationMode : store.appConfig.mobileRotationMode;
+      type === "pc"
+        ? store.appConfig.pcRotationMode
+        : store.appConfig.mobileRotationMode;
 
     let nextWallpaper = "";
 
@@ -47,11 +53,13 @@ export function useWallpaperRotation() {
     } else {
       // Sequential - we need to find current index
       const currentUrl =
-        type === "pc" ? store.appConfig.background : store.appConfig.mobileBackground;
+        type === "pc"
+          ? store.appConfig.background
+          : store.appConfig.mobileBackground;
       // Extract name from URL: /backgrounds/name.jpg or /mobile_backgrounds/name.jpg
       const prefix = type === "pc" ? "/backgrounds/" : "/mobile_backgrounds/";
       // Be careful with URL encoding if used, but usually it's plain
-      
+
       let currentName = "";
       if (currentUrl === "/default-wallpaper.svg") {
         currentName = "default-wallpaper.svg";
@@ -115,7 +123,10 @@ export function useWallpaperRotation() {
   );
 
   watch(
-    () => [store.appConfig.mobileRotation, store.appConfig.mobileRotationInterval],
+    () => [
+      store.appConfig.mobileRotation,
+      store.appConfig.mobileRotationInterval,
+    ],
     () => {
       updateMobileInterval();
     },

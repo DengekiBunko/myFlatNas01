@@ -14,7 +14,14 @@ type SystemStats = {
     cores?: number;
   };
   mem: { total: number; used: number; active: number; available: number };
-  disk: { fs: string; type: string; size: number; used: number; use: number; mount: string }[];
+  disk: {
+    fs: string;
+    type: string;
+    size: number;
+    used: number;
+    use: number;
+    mount: string;
+  }[];
   network: { iface: string; rx_sec: number; tx_sec: number }[];
   temp: { main: number; cores: number[]; max: number };
   uptime: number;
@@ -34,9 +41,14 @@ const props = defineProps<{ widget?: WidgetConfig }>();
 const systemStats = ref<SystemStats | null>(null);
 const useMock = computed(() => Boolean(props.widget?.data?.useMock));
 const isMedium = computed(
-  () => (props.widget?.w || 1) >= 2 && (props.widget?.w || 1) < 4 && (props.widget?.h || 1) <= 1,
+  () =>
+    (props.widget?.w || 1) >= 2 &&
+    (props.widget?.w || 1) < 4 &&
+    (props.widget?.h || 1) <= 1,
 );
-const isLarge = computed(() => (props.widget?.w || 1) >= 4 && (props.widget?.h || 1) <= 1);
+const isLarge = computed(
+  () => (props.widget?.w || 1) >= 4 && (props.widget?.h || 1) <= 1,
+);
 const isWide = computed(() => isMedium.value || isLarge.value);
 
 let pollTimer: ReturnType<typeof setInterval> | null = null;
@@ -152,7 +164,9 @@ onUnmounted(() => {
     >
       <div class="flex items-center justify-between w-full">
         <div class="flex flex-col">
-          <span class="font-bold text-gray-700 dark:text-gray-200 leading-none">系统状态</span>
+          <span class="font-bold text-gray-700 dark:text-gray-200 leading-none"
+            >系统状态</span
+          >
           <div
             v-if="systemStats?.os"
             class="mt-1 font-mono leading-tight text-gray-500 dark:text-gray-400"
@@ -160,11 +174,15 @@ onUnmounted(() => {
           >
             <div v-if="!isWide">
               {{ systemStats.os.distro }} {{ systemStats.os.release }}
-              <span class="opacity-75 text-xs">({{ systemStats.os.arch }})</span>
+              <span class="opacity-75 text-xs"
+                >({{ systemStats.os.arch }})</span
+              >
             </div>
             <div v-else>
               {{ systemStats.os.distro }} {{ systemStats.os.release }}
-              <span class="opacity-75 text-sm">({{ systemStats.os.arch }})</span>
+              <span class="opacity-75 text-sm"
+                >({{ systemStats.os.arch }})</span
+              >
             </div>
             <div v-if="systemStats.os.kernel" class="opacity-80 origin-left">
               Kernel: {{ systemStats.os.kernel }}
@@ -182,7 +200,9 @@ onUnmounted(() => {
         <div
           v-if="systemStats.os"
           class="truncate"
-          :class="[isWide ? 'max-w-[120px]' : 'scale-90 origin-left max-w-[80px]']"
+          :class="[
+            isWide ? 'max-w-[120px]' : 'scale-90 origin-left max-w-[80px]',
+          ]"
           :title="systemStats.os.hostname"
         >
           {{ systemStats.os.hostname }}
@@ -196,7 +216,9 @@ onUnmounted(() => {
       class="flex-1 overflow-y-auto custom-scrollbar"
       :class="[
         isMedium ? 'grid grid-cols-1 gap-y-2 content-center h-full pr-1' : '',
-        isLarge ? 'grid grid-cols-3 gap-x-4 gap-y-2 content-center h-full pr-1' : '',
+        isLarge
+          ? 'grid grid-cols-3 gap-x-4 gap-y-2 content-center h-full pr-1'
+          : '',
         !isWide ? 'flex flex-col gap-3 pr-1' : '',
       ]"
     >
@@ -206,21 +228,27 @@ onUnmounted(() => {
           <div class="flex flex-col">
             <div class="flex gap-2">
               <span>CPU</span>
-              <span class="text-[10px] text-gray-400" v-if="systemStats.temp.main"
+              <span
+                class="text-[10px] text-gray-400"
+                v-if="systemStats.temp.main"
                 >{{ systemStats.temp.main }}°C</span
               >
             </div>
             <div
               v-if="systemStats.cpu.brand && !isWide"
               class="text-[9px] text-gray-400 truncate max-w-[120px]"
-              :title="systemStats.cpu.manufacturer + ' ' + systemStats.cpu.brand"
+              :title="
+                systemStats.cpu.manufacturer + ' ' + systemStats.cpu.brand
+              "
             >
               {{ systemStats.cpu.brand }}
             </div>
           </div>
           <span>{{ systemStats.cpu.currentLoad.toFixed(1) }}%</span>
         </div>
-        <div class="h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden flex">
+        <div
+          class="h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden flex"
+        >
           <div
             class="h-full bg-blue-500"
             :style="{ width: systemStats.cpu.currentLoadUser + '%' }"
@@ -244,11 +272,14 @@ onUnmounted(() => {
             }}G</span
           >
         </div>
-        <div class="h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+        <div
+          class="h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden"
+        >
           <div
             class="h-full bg-purple-500 transition-all duration-500"
             :style="{
-              width: (systemStats.mem.active / systemStats.mem.total) * 100 + '%',
+              width:
+                (systemStats.mem.active / systemStats.mem.total) * 100 + '%',
             }"
           ></div>
         </div>
@@ -257,7 +288,10 @@ onUnmounted(() => {
       <!-- Disk -->
       <div class="flex flex-col gap-1" :class="{ 'row-span-2': isLarge }">
         <div
-          v-for="(disk, idx) in systemStats.disk.slice(0, isWide ? 1 : undefined)"
+          v-for="(disk, idx) in systemStats.disk.slice(
+            0,
+            isWide ? 1 : undefined,
+          )"
           :key="idx"
           class="flex flex-col gap-0.5"
         >
@@ -267,7 +301,9 @@ onUnmounted(() => {
             >
             <span class="text-[10px]">{{ disk.use.toFixed(0) }}%</span>
           </div>
-          <div class="h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+          <div
+            class="h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden"
+          >
             <div
               class="h-full bg-green-500 transition-all duration-500"
               :style="{ width: disk.use + '%' }"
@@ -280,20 +316,27 @@ onUnmounted(() => {
       <div
         class="flex flex-col gap-1"
         :class="[
-          !isWide ? 'pt-2 border-t border-gray-100 dark:border-gray-700 mt-1' : '',
+          !isWide
+            ? 'pt-2 border-t border-gray-100 dark:border-gray-700 mt-1'
+            : '',
           isLarge ? 'col-span-2' : '',
         ]"
       >
         <div
           v-for="(net, idx) in systemStats.network
-            .filter((n, i) => n.rx_sec > 0 || n.tx_sec > 0 || n.iface === 'eth0' || i === 0)
+            .filter(
+              (n, i) =>
+                n.rx_sec > 0 || n.tx_sec > 0 || n.iface === 'eth0' || i === 0,
+            )
             .slice(0, isWide ? 1 : 3)"
           :key="idx"
           class="flex items-center justify-between text-[10px] text-gray-500 font-mono"
         >
-          <span class="text-gray-400 truncate max-w-[40px]" :title="net.iface">{{
-            net.iface
-          }}</span>
+          <span
+            class="text-gray-400 truncate max-w-[40px]"
+            :title="net.iface"
+            >{{ net.iface }}</span
+          >
           <div class="flex gap-1 scale-90 origin-right">
             <span>↓{{ (net.rx_sec / 1024).toFixed(0) }}K</span>
             <span>↑{{ (net.tx_sec / 1024).toFixed(0) }}K</span>
@@ -302,7 +345,10 @@ onUnmounted(() => {
       </div>
     </div>
 
-    <div v-else class="flex-1 flex items-center justify-center text-xs text-gray-400">
+    <div
+      v-else
+      class="flex-1 flex items-center justify-center text-xs text-gray-400"
+    >
       加载中...
     </div>
   </div>

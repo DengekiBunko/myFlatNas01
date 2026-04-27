@@ -12,7 +12,8 @@ const props = defineProps<{
 const isLoading = ref(true);
 const iframeRef = ref<HTMLIFrameElement | null>(null);
 const containerRef = ref<HTMLElement | null>(null);
-const { width: containerWidth, height: containerHeight } = useElementSize(containerRef);
+const { width: containerWidth, height: containerHeight } =
+  useElementSize(containerRef);
 
 // Use local state for immediate reactivity, sync with store
 const isScaled = ref(!!props.widget.data?.scaled);
@@ -55,7 +56,8 @@ const currentUrl = computed(() => {
 });
 
 const scaleStyle = computed(() => {
-  if (!isScaled.value || !containerWidth.value || !containerHeight.value) return {};
+  if (!isScaled.value || !containerWidth.value || !containerHeight.value)
+    return {};
 
   const targetWidth = 1280; // Assume desktop width
   const scale = containerWidth.value / targetWidth;
@@ -239,7 +241,11 @@ watch(
     <!-- Helper Tip (Only visible if Mixed Content might happen) -->
     <div
       class="absolute bottom-0 left-0 right-0 bg-red-500/90 backdrop-blur text-white text-[10px] p-1.5 text-center transform translate-y-full group-hover:translate-y-0 transition-transform duration-300 z-20 flex items-center justify-center gap-2"
-      v-if="currentUrl && currentUrl.startsWith('http://') && currentProtocol === 'https:'"
+      v-if="
+        currentUrl &&
+        currentUrl.startsWith('http://') &&
+        currentProtocol === 'https:'
+      "
     >
       <span>⚠️ 检测到混合内容 (HTTPS引用HTTP)</span>
     </div>

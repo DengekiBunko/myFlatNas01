@@ -117,11 +117,18 @@ onMounted(() => {
 <template>
   <div
     class="w-full h-full backdrop-blur border border-white/40 rounded-2xl flex flex-col overflow-hidden shadow-sm hover:shadow-md transition-all group"
-    :style="{ backgroundColor: `rgba(255, 255, 255, ${widget?.opacity ?? 0.8})` }"
+    :style="{
+      backgroundColor: `rgba(255, 255, 255, ${widget?.opacity ?? 0.8})`,
+    }"
   >
     <!-- Header / Tabs -->
-    <div class="flex border-b border-gray-100 bg-white/50 select-none overflow-x-auto no-scrollbar">
-      <div v-if="enabledFeeds.length === 0" class="w-full py-2.5 text-xs text-gray-400 text-center">
+    <div
+      class="flex border-b border-gray-100 bg-white/50 select-none overflow-x-auto no-scrollbar"
+    >
+      <div
+        v-if="enabledFeeds.length === 0"
+        class="w-full py-2.5 text-xs text-gray-400 text-center"
+      >
         暂无订阅源
       </div>
       <button
@@ -164,7 +171,9 @@ onMounted(() => {
         <div v-else-if="errorMsg" class="p-8 text-center text-red-400 text-xs">
           {{ errorMsg }}
           <button
-            @click="fetchFeed(enabledFeeds.find((f) => f.id === activeFeedId)!, true)"
+            @click="
+              fetchFeed(enabledFeeds.find((f) => f.id === activeFeedId)!, true)
+            "
             class="block mx-auto mt-2 text-blue-500 hover:underline"
           >
             重试
@@ -191,7 +200,10 @@ onMounted(() => {
               >
                 {{ item.contentSnippet }}
               </div>
-              <div v-if="item.pubDate" class="text-[10px] text-gray-300 whitespace-nowrap">
+              <div
+                v-if="item.pubDate"
+                class="text-[10px] text-gray-300 whitespace-nowrap"
+              >
                 {{ new Date(item.pubDate).toLocaleDateString() }}
               </div>
             </div>

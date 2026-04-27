@@ -5,7 +5,9 @@ import type { RssFeed, RssCategory, WidgetConfig } from "@/types";
 
 const store = useMainStore();
 
-const rssWidget = computed(() => store.widgets.find((w: WidgetConfig) => w.type === "rss"));
+const rssWidget = computed(() =>
+  store.widgets.find((w: WidgetConfig) => w.type === "rss"),
+);
 
 // RSS Logic
 const rssForm = ref({
@@ -21,7 +23,11 @@ const editingRss = ref(false);
 
 const editRss = (feed?: RssFeed) => {
   if (feed) {
-    rssForm.value = { ...feed, category: feed.category || "", tags: (feed.tags || []).join(", ") };
+    rssForm.value = {
+      ...feed,
+      category: feed.category || "",
+      tags: (feed.tags || []).join(", "),
+    };
     editingRss.value = true;
   } else {
     rssForm.value = {
@@ -38,7 +44,8 @@ const editRss = (feed?: RssFeed) => {
 };
 
 const saveRss = () => {
-  if (!rssForm.value.title || !rssForm.value.url) return alert("请填写标题和 URL");
+  if (!rssForm.value.title || !rssForm.value.url)
+    return alert("请填写标题和 URL");
 
   const tags = rssForm.value.tags
     .split(/[,，]/)
@@ -57,7 +64,9 @@ const saveRss = () => {
   if (!store.rssFeeds) store.rssFeeds = [];
 
   if (rssForm.value.id) {
-    const index = store.rssFeeds.findIndex((f: RssFeed) => f.id === rssForm.value.id);
+    const index = store.rssFeeds.findIndex(
+      (f: RssFeed) => f.id === rssForm.value.id,
+    );
     if (index !== -1) store.rssFeeds[index] = newItem;
   } else {
     store.rssFeeds.push(newItem);
@@ -66,7 +75,9 @@ const saveRss = () => {
   // Auto-add category
   if (rssForm.value.category) {
     if (!store.rssCategories) store.rssCategories = [];
-    const exists = store.rssCategories.some((c: RssCategory) => c.name === rssForm.value.category);
+    const exists = store.rssCategories.some(
+      (c: RssCategory) => c.name === rssForm.value.category,
+    );
     if (!exists) {
       store.rssCategories.push({
         id: Date.now().toString() + "-cat",
@@ -105,7 +116,9 @@ const addCategory = () => {
 
 const deleteCategory = (id: string) => {
   if (!confirm("确定删除分类？(不会删除订阅源)")) return;
-  store.rssCategories = store.rssCategories.filter((c: RssCategory) => c.id !== id);
+  store.rssCategories = store.rssCategories.filter(
+    (c: RssCategory) => c.id !== id,
+  );
   store.saveData();
 };
 
@@ -116,7 +129,9 @@ const startEditCategory = (c: RssCategory) => {
 
 const updateCategory = () => {
   if (!editingCategoryId.value || !editCategoryName.value.trim()) return;
-  const cat = store.rssCategories.find((c: RssCategory) => c.id === editingCategoryId.value);
+  const cat = store.rssCategories.find(
+    (c: RssCategory) => c.id === editingCategoryId.value,
+  );
   if (cat) {
     cat.name = editCategoryName.value.trim();
     store.saveData();
@@ -147,12 +162,16 @@ const addTagToForm = (tag: string) => {
 
 <template>
   <div class="space-y-6">
-    <div class="flex items-center justify-between border-l-4 border-orange-500 pl-3 mb-4">
+    <div
+      class="flex items-center justify-between border-l-4 border-orange-500 pl-3 mb-4"
+    >
       <h4 class="text-lg font-bold text-gray-800">RSS 订阅管理</h4>
       <span
         class="text-[10px] text-green-600 bg-green-50 px-2 py-1 rounded-full border border-green-100 flex items-center gap-1"
       >
-        <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
+        <span
+          class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"
+        ></span>
         云端同步已开启
       </span>
     </div>
@@ -177,7 +196,10 @@ const addTagToForm = (tag: string) => {
         <div class="flex flex-col items-end gap-1">
           <span class="text-[10px] text-gray-400 font-medium">公开</span
           ><label class="relative inline-flex items-center cursor-pointer"
-            ><input type="checkbox" v-model="rssWidget.isPublic" class="sr-only peer" />
+            ><input
+              type="checkbox"
+              v-model="rssWidget.isPublic"
+              class="sr-only peer" />
             <div
               class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-500"
             ></div
@@ -186,7 +208,10 @@ const addTagToForm = (tag: string) => {
         <div class="flex flex-col items-end gap-1">
           <span class="text-[10px] text-gray-400 font-medium">启用</span
           ><label class="relative inline-flex items-center cursor-pointer"
-            ><input type="checkbox" v-model="rssWidget.enable" class="sr-only peer" />
+            ><input
+              type="checkbox"
+              v-model="rssWidget.enable"
+              class="sr-only peer" />
             <div
               class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-green-500"
             ></div
@@ -213,7 +238,9 @@ const addTagToForm = (tag: string) => {
           />
         </div>
         <div>
-          <label class="block text-xs font-bold text-gray-600 mb-1">RSS 地址</label>
+          <label class="block text-xs font-bold text-gray-600 mb-1"
+            >RSS 地址</label
+          >
           <input
             v-model="rssForm.url"
             class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-orange-500 outline-none"
@@ -222,7 +249,9 @@ const addTagToForm = (tag: string) => {
         </div>
         <div class="grid grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-bold text-gray-600 mb-1">分类</label>
+            <label class="block text-xs font-bold text-gray-600 mb-1"
+              >分类</label
+            >
             <input
               v-model="rssForm.category"
               list="rss-categories"
@@ -230,11 +259,17 @@ const addTagToForm = (tag: string) => {
               placeholder="选择或输入"
             />
             <datalist id="rss-categories">
-              <option v-for="cat in store.rssCategories" :key="cat.id" :value="cat.name"></option>
+              <option
+                v-for="cat in store.rssCategories"
+                :key="cat.id"
+                :value="cat.name"
+              ></option>
             </datalist>
           </div>
           <div>
-            <label class="block text-xs font-bold text-gray-600 mb-1">标签</label>
+            <label class="block text-xs font-bold text-gray-600 mb-1"
+              >标签</label
+            >
             <input
               v-model="rssForm.tags"
               class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-orange-500 outline-none"
@@ -254,12 +289,24 @@ const addTagToForm = (tag: string) => {
           </div>
         </div>
         <div class="flex items-center gap-4 mt-2">
-          <label class="flex items-center gap-2 text-xs font-bold text-gray-600 cursor-pointer">
-            <input type="checkbox" v-model="rssForm.enable" class="accent-orange-500" />
+          <label
+            class="flex items-center gap-2 text-xs font-bold text-gray-600 cursor-pointer"
+          >
+            <input
+              type="checkbox"
+              v-model="rssForm.enable"
+              class="accent-orange-500"
+            />
             启用
           </label>
-          <label class="flex items-center gap-2 text-xs font-bold text-gray-600 cursor-pointer">
-            <input type="checkbox" v-model="rssForm.isPublic" class="accent-blue-500" />
+          <label
+            class="flex items-center gap-2 text-xs font-bold text-gray-600 cursor-pointer"
+          >
+            <input
+              type="checkbox"
+              v-model="rssForm.isPublic"
+              class="accent-blue-500"
+            />
             公开
           </label>
         </div>
@@ -335,7 +382,9 @@ const addTagToForm = (tag: string) => {
                 @keyup.enter="updateCategory"
                 ref="editCategoryInput"
               />
-              <span v-else class="text-sm font-bold text-gray-700 pl-2">{{ cat.name }}</span>
+              <span v-else class="text-sm font-bold text-gray-700 pl-2">{{
+                cat.name
+              }}</span>
             </div>
             <div class="flex items-center gap-2">
               <button
@@ -345,7 +394,11 @@ const addTagToForm = (tag: string) => {
               >
                 保存
               </button>
-              <button v-else @click="startEditCategory(cat)" class="text-xs text-blue-500 px-2">
+              <button
+                v-else
+                @click="startEditCategory(cat)"
+                class="text-xs text-blue-500 px-2"
+              >
                 ✏️
               </button>
               <button
@@ -387,7 +440,9 @@ const addTagToForm = (tag: string) => {
                 {{ feed.title.substring(0, 1) }}
               </div>
               <div>
-                <div class="font-bold text-gray-800 text-sm">{{ feed.title }}</div>
+                <div class="font-bold text-gray-800 text-sm">
+                  {{ feed.title }}
+                </div>
                 <div class="text-[10px] text-gray-400 max-w-[200px] truncate">
                   {{ feed.url }}
                 </div>

@@ -1,35 +1,35 @@
 <script setup lang="ts">
-import { onMounted, watch } from 'vue'
-import GridPanel from './components/GridPanel.vue'
-import { useMainStore } from './stores/main'
+import { onMounted, watch } from "vue";
+import GridPanel from "./components/GridPanel.vue";
+import { useMainStore } from "./stores/main";
 
-const store = useMainStore()
+const store = useMainStore();
 
 watch(
   () => store.appConfig.customTitle,
   (newTitle) => {
-    document.title = newTitle || 'FlatNas'
+    document.title = newTitle || "FlatNas";
   },
-  { immediate: true }
-)
+  { immediate: true },
+);
 
 watch(
   () => store.appConfig.customCss,
   (newCss) => {
-    let style = document.getElementById('custom-css')
+    let style = document.getElementById("custom-css");
     if (!style) {
-      style = document.createElement('style')
-      style.id = 'custom-css'
-      document.head.appendChild(style)
+      style = document.createElement("style");
+      style.id = "custom-css";
+      document.head.appendChild(style);
     }
-    style.innerHTML = newCss || ''
+    style.innerHTML = newCss || "";
   },
-  { immediate: true }
-)
+  { immediate: true },
+);
 
 onMounted(() => {
-  const style = document.createElement('style')
-  style.id = 'devtools-hider'
+  const style = document.createElement("style");
+  style.id = "devtools-hider";
   style.innerHTML = `
     #vue-devtools-anchor,
     .vue-devtools__anchor,
@@ -37,9 +37,9 @@ onMounted(() => {
     [data-v-inspector-toggle] {
       display: none !important;
     }
-  `
-  document.head.appendChild(style)
-})
+  `;
+  document.head.appendChild(style);
+});
 </script>
 
 <template>

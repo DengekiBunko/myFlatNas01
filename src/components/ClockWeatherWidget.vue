@@ -146,7 +146,8 @@ const fetchWeather = async () => {
       if (!useCache) {
         // 如果使用的是高德地图，直接交给后端处理定位
         if (
-          (store.appConfig.weatherSource === "amap" && store.appConfig.amapKey) ||
+          (store.appConfig.weatherSource === "amap" &&
+            store.appConfig.amapKey) ||
           store.appConfig.weatherSource === "qweather"
         ) {
           city = "auto";
@@ -271,13 +272,20 @@ onUnmounted(() => {
     class="h-full w-full relative overflow-hidden text-white group select-none transition-all duration-500 rounded-2xl"
   >
     <!-- 动态背景层 -->
-    <div class="absolute inset-0 transition-colors duration-1000 ease-in-out" :class="bgClass">
+    <div
+      class="absolute inset-0 transition-colors duration-1000 ease-in-out"
+      :class="bgClass"
+    >
       <!-- 晴天动画 -->
       <div
         v-if="weatherType === 'sunny'"
         class="absolute -top-10 -right-10 w-48 h-48 opacity-30 animate-spin-slow"
       >
-        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg
+          viewBox="0 0 100 100"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
           <circle cx="50" cy="50" r="20" fill="yellow" />
           <path
             d="M50 10V20 M50 80V90 M10 50H20 M80 50H90 M22 22L29 29 M71 71L78 78 M22 78L29 71 M71 29L78 22"
@@ -290,7 +298,9 @@ onUnmounted(() => {
 
       <!-- 夜晚动画 -->
       <div v-if="weatherType === 'clear-night'" class="absolute inset-0">
-        <div class="absolute top-10 right-10 w-16 h-16 text-yellow-100 opacity-80 animate-pulse">
+        <div
+          class="absolute top-10 right-10 w-16 h-16 text-yellow-100 opacity-80 animate-pulse"
+        >
           <svg viewBox="0 0 24 24" fill="currentColor">
             <path
               d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"
@@ -309,15 +319,22 @@ onUnmounted(() => {
       </div>
 
       <!-- 多云动画 -->
-      <div v-if="weatherType === 'cloudy'" class="absolute inset-0 overflow-hidden">
-        <div class="absolute top-4 right-[-20%] w-32 h-20 opacity-40 animate-float-slow">
+      <div
+        v-if="weatherType === 'cloudy'"
+        class="absolute inset-0 overflow-hidden"
+      >
+        <div
+          class="absolute top-4 right-[-20%] w-32 h-20 opacity-40 animate-float-slow"
+        >
           <svg viewBox="0 0 24 24" fill="currentColor" class="text-white">
             <path
               d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"
             />
           </svg>
         </div>
-        <div class="absolute bottom-8 left-[-10%] w-24 h-16 opacity-30 animate-float-slower">
+        <div
+          class="absolute bottom-8 left-[-10%] w-24 h-16 opacity-30 animate-float-slower"
+        >
           <svg viewBox="0 0 24 24" fill="currentColor" class="text-white">
             <path
               d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"
@@ -335,12 +352,18 @@ onUnmounted(() => {
           v-for="i in 6"
           :key="i"
           class="w-0.5 h-16 bg-gradient-to-b from-transparent to-white animate-rain"
-          :style="{ animationDelay: `${Math.random()}s`, opacity: Math.random() }"
+          :style="{
+            animationDelay: `${Math.random()}s`,
+            opacity: Math.random(),
+          }"
         ></div>
       </div>
 
       <!-- 雪天动画 -->
-      <div v-if="weatherType === 'snow'" class="absolute inset-0 overflow-hidden">
+      <div
+        v-if="weatherType === 'snow'"
+        class="absolute inset-0 overflow-hidden"
+      >
         <div
           v-for="i in 12"
           :key="i"
@@ -355,7 +378,10 @@ onUnmounted(() => {
       </div>
 
       <!-- 雾天动画 -->
-      <div v-if="weatherType === 'fog'" class="absolute inset-0 overflow-hidden">
+      <div
+        v-if="weatherType === 'fog'"
+        class="absolute inset-0 overflow-hidden"
+      >
         <div
           class="absolute bottom-0 left-[-50%] w-[200%] h-[60%] bg-white/20 blur-[40px] animate-fog-flow"
         ></div>
@@ -416,7 +442,12 @@ onUnmounted(() => {
             "
             class="flex items-center gap-1 opacity-90 cursor-pointer hover:opacity-100 transition-opacity"
           >
-            <svg class="w-3 h-3 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg
+              class="w-3 h-3 opacity-80"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
               <path
                 stroke-linecap="round"
                 stroke-linejoin="round"
@@ -430,7 +461,9 @@ onUnmounted(() => {
                 d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
               />
             </svg>
-            <span class="text-xs font-medium truncate max-w-[60px]">{{ weather.city }}</span>
+            <span class="text-xs font-medium truncate max-w-[60px]">{{
+              weather.city
+            }}</span>
           </div>
 
           <Teleport to="body">
@@ -463,9 +496,11 @@ onUnmounted(() => {
                       省份/地区
                     </button>
                     <span v-if="selectedProvince" class="text-white/30">/</span>
-                    <span v-if="selectedProvince" class="text-white font-bold">{{
-                      selectedProvince
-                    }}</span>
+                    <span
+                      v-if="selectedProvince"
+                      class="text-white font-bold"
+                      >{{ selectedProvince }}</span
+                    >
                   </div>
 
                   <!-- 省份列表 -->
@@ -528,15 +563,20 @@ onUnmounted(() => {
       >
         <div
           class="text-3xl sm:text-4xl font-bold tracking-tighter font-mono leading-none bg-gradient-to-b from-white to-white/80 bg-clip-text text-transparent"
-          :class="isBrightWeather ? 'drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]' : 'drop-shadow-lg'"
+          :class="
+            isBrightWeather
+              ? 'drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]'
+              : 'drop-shadow-lg'
+          "
         >
           {{ time }}
         </div>
         <!-- 天气文字 -->
         <div class="flex items-center gap-2 mt-2">
-          <span class="text-sm sm:text-base font-medium opacity-90 drop-shadow-md">{{
-            weather.text
-          }}</span>
+          <span
+            class="text-sm sm:text-base font-medium opacity-90 drop-shadow-md"
+            >{{ weather.text }}</span
+          >
           <div
             v-if="weatherType === 'sunny' || weatherType === 'clear-night'"
             class="w-1.5 h-1.5 rounded-full bg-green-400 shadow-[0_0_8px_rgba(74,222,128,0.6)]"
@@ -548,7 +588,9 @@ onUnmounted(() => {
       <div class="flex items-end justify-between pb-0.5">
         <!-- 左侧：大温度 -->
         <div class="flex flex-col justify-end">
-          <div class="text-2xl sm:text-3xl font-bold tracking-tight drop-shadow-md leading-none">
+          <div
+            class="text-2xl sm:text-3xl font-bold tracking-tight drop-shadow-md leading-none"
+          >
             {{ weather.temp }}<span class="text-base align-top">°</span>
           </div>
         </div>

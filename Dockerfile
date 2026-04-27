@@ -10,7 +10,6 @@ ARG HTTPS_PROXY
 WORKDIR /app
 
 # 2. 设置环境变量
-# 这样 npm install 就会自动走你传入的代理
 ENV HTTP_PROXY=$HTTP_PROXY
 ENV HTTPS_PROXY=$HTTPS_PROXY
 ENV NPM_CONFIG_REGISTRY=https://registry.npmmirror.com
@@ -39,10 +38,11 @@ ENV HTTP_PROXY=$HTTP_PROXY
 ENV HTTPS_PROXY=$HTTPS_PROXY
 ENV NPM_CONFIG_REGISTRY=https://registry.npmmirror.com
 ENV NODE_ENV=production
+# Hugging Face Spaces 默认端口
+ENV PORT=7860
 
 # 3. 安装后端依赖
 COPY package.json package-lock.json ./
-# 此时 npm 会走你的 192.168... 代理，速度会非常快
 RUN apk add --no-cache python3 make g++ && npm install --omit=dev && apk del python3 make g++
 
 # 4. 拷贝文件
@@ -50,6 +50,6 @@ COPY server/ ./server/
 COPY --from=builder /app/dist ./dist
 
 # 5. 权限与启动
-RUN chmod +x ./server/cgi-bin/*
-EXPOSE 3000
+RUN chmod +x ./server/cgi-bin/* 2>/dev/null || true
+EXPOSE 7860
 CMD ["node", "server/server.js"]

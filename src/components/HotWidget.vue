@@ -73,7 +73,9 @@ onMounted(() => {
 <template>
   <div
     class="w-full h-full backdrop-blur border border-white/40 rounded-2xl flex flex-col overflow-hidden shadow-sm hover:shadow-md transition-all group"
-    :style="{ backgroundColor: `rgba(255, 255, 255, ${widget.opacity ?? 0.8})` }"
+    :style="{
+      backgroundColor: `rgba(255, 255, 255, ${widget.opacity ?? 0.8})`,
+    }"
   >
     <div class="flex border-b border-gray-100 bg-white/50 select-none">
       <button
@@ -91,12 +93,22 @@ onMounted(() => {
             : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700'
         "
       >
-        <span class="text-sm">{{ tab === "weibo" ? "🔥" : tab === "news" ? "🗞️" : "🐯" }}</span>
-        <span>{{ tab === "weibo" ? "微博" : tab === "news" ? "中新网" : "虎嗅" }}</span>
+        <span class="text-sm">{{
+          tab === "weibo" ? "🔥" : tab === "news" ? "🗞️" : "🐯"
+        }}</span>
+        <span>{{
+          tab === "weibo" ? "微博" : tab === "news" ? "中新网" : "虎嗅"
+        }}</span>
         <div
           v-if="activeTab === tab"
           class="absolute bottom-0 left-0 right-0 h-0.5"
-          :class="tab === 'weibo' ? 'bg-red-500' : tab === 'news' ? 'bg-blue-500' : 'bg-orange-500'"
+          :class="
+            tab === 'weibo'
+              ? 'bg-red-500'
+              : tab === 'news'
+                ? 'bg-blue-500'
+                : 'bg-orange-500'
+          "
         ></div>
       </button>
     </div>

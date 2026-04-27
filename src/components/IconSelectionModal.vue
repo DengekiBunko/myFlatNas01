@@ -82,7 +82,9 @@ const getIconName = (url: string) => {
         <h3 class="text-lg font-bold text-gray-900 flex items-center gap-2">
           <span v-if="source === 'local'">📁 本地图标</span>
           <span v-else>🌐 网络图标</span>
-          <span class="text-sm font-normal text-gray-500">({{ candidates.length }}个匹配)</span>
+          <span class="text-sm font-normal text-gray-500"
+            >({{ candidates.length }}个匹配)</span
+          >
         </h3>
         <div
           class="text-sm text-orange-500 font-medium bg-orange-50 px-2 py-1 rounded-full flex items-center gap-1"

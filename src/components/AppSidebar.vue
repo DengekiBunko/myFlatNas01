@@ -19,7 +19,9 @@ const emit = defineEmits(["update:collapsed"]);
 const store = useMainStore();
 const { isMobile } = useDevice(toRef(store.appConfig, "deviceMode"));
 const fileInput = ref<HTMLInputElement | null>(null);
-const viewMode = ref<"bookmarks" | "groups">(store.appConfig.sidebarViewMode || "bookmarks");
+const viewMode = ref<"bookmarks" | "groups">(
+  store.appConfig.sidebarViewMode || "bookmarks",
+);
 
 const toggleViewMode = () => {
   viewMode.value = viewMode.value === "bookmarks" ? "groups" : "bookmarks";
@@ -111,7 +113,9 @@ const handleDeleteBookmark = (category: BookmarkCategory, itemId: string) => {
 const handleDeleteCategory = (categoryId: string) => {
   for (const widget of store.widgets) {
     if (widget.type === "bookmarks" && widget.data) {
-      const index = (widget.data as BookmarkCategory[]).findIndex((c) => c.id === categoryId);
+      const index = (widget.data as BookmarkCategory[]).findIndex(
+        (c) => c.id === categoryId,
+      );
       if (index !== -1) {
         (widget.data as BookmarkCategory[]).splice(index, 1);
         store.saveData();
@@ -236,7 +240,9 @@ const confirmAddBookmark = async () => {
   let icon = "";
 
   try {
-    const res = await fetch(`/api/fetch-meta?url=${encodeURIComponent(finalUrl)}`);
+    const res = await fetch(
+      `/api/fetch-meta?url=${encodeURIComponent(finalUrl)}`,
+    );
     if (res.ok) {
       const data = await res.json();
       if (data.title) title = data.title;
@@ -376,7 +382,9 @@ const menuItems = computed(() => {
         v-if="!collapsed && viewMode === 'bookmarks'"
         @click="openAddModal"
         class="p-1.5 rounded-lg transition-colors group relative"
-        :class="store.appConfig.background ? 'hover:bg-white/10' : 'hover:bg-gray-100'"
+        :class="
+          store.appConfig.background ? 'hover:bg-white/10' : 'hover:bg-gray-100'
+        "
         title="快速添加书签"
       >
         <svg
@@ -387,14 +395,20 @@ const menuItems = computed(() => {
           stroke="currentColor"
           class="w-6 h-6"
         >
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M12 4.5v15m7.5-7.5h-15"
+          />
         </svg>
       </button>
       <button
         @click="toggle"
         class="p-1.5 rounded-lg transition-colors group relative"
         :class="[
-          store.appConfig.background ? 'hover:bg-white/10' : 'hover:bg-gray-100',
+          store.appConfig.background
+            ? 'hover:bg-white/10'
+            : 'hover:bg-gray-100',
           collapsed ? 'w-full flex justify-center' : '',
         ]"
         title="Ctrl+B 切换侧边栏"
@@ -423,7 +437,11 @@ const menuItems = computed(() => {
           stroke="currentColor"
           class="w-6 h-6"
         >
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M15.75 19.5L8.25 12l7.5-7.5"
+          />
         </svg>
       </button>
     </div>
@@ -437,7 +455,11 @@ const menuItems = computed(() => {
       <!-- Bookmarks View -->
       <template v-if="viewMode === 'bookmarks'">
         <template v-if="bookmarks.length > 0">
-          <div v-for="category in bookmarks" :key="category.id" class="space-y-1">
+          <div
+            v-for="category in bookmarks"
+            :key="category.id"
+            class="space-y-1"
+          >
             <!-- Category Title -->
             <div
               v-if="!collapsed"
@@ -516,16 +538,20 @@ const menuItems = computed(() => {
                       class="max-w-full max-h-full object-contain"
                       alt=""
                     />
-                    <span v-else class="text-xs font-bold opacity-70 leading-none">{{
-                      item.title.substring(0, 1).toUpperCase()
-                    }}</span>
+                    <span
+                      v-else
+                      class="text-xs font-bold opacity-70 leading-none"
+                      >{{ item.title.substring(0, 1).toUpperCase() }}</span
+                    >
                   </div>
 
                   <!-- Label -->
                   <span
                     class="font-medium whitespace-nowrap transition-all duration-300 origin-left truncate text-sm"
                     :class="
-                      collapsed ? 'opacity-0 w-0 overflow-hidden' : 'opacity-100 w-auto flex-1'
+                      collapsed
+                        ? 'opacity-0 w-0 overflow-hidden'
+                        : 'opacity-100 w-auto flex-1'
                     "
                   >
                     {{ item.title }}
@@ -594,7 +620,10 @@ const menuItems = computed(() => {
             </div>
           </div>
         </template>
-        <div v-else class="flex flex-col items-center justify-center h-full opacity-40 gap-2">
+        <div
+          v-else
+          class="flex flex-col items-center justify-center h-full opacity-40 gap-2"
+        >
           <svg
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
@@ -645,7 +674,11 @@ const menuItems = computed(() => {
             <!-- Label -->
             <span
               class="font-medium whitespace-nowrap transition-all duration-300 origin-left flex-1 truncate text-sm"
-              :class="collapsed ? 'opacity-0 w-0 overflow-hidden' : 'opacity-100 w-auto'"
+              :class="
+                collapsed
+                  ? 'opacity-0 w-0 overflow-hidden'
+                  : 'opacity-100 w-auto'
+              "
             >
               {{ group.title }}
             </span>
@@ -663,7 +696,10 @@ const menuItems = computed(() => {
             </div>
           </button>
         </VueDraggable>
-        <div v-else class="flex flex-col items-center justify-center h-full opacity-40 gap-2">
+        <div
+          v-else
+          class="flex flex-col items-center justify-center h-full opacity-40 gap-2"
+        >
           <span class="text-xs">暂无分组</span>
         </div>
       </template>
@@ -673,7 +709,9 @@ const menuItems = computed(() => {
     <div
       v-if="!collapsed"
       class="p-2 border-t"
-      :class="store.appConfig.background ? 'border-white/10' : 'border-gray-100'"
+      :class="
+        store.appConfig.background ? 'border-white/10' : 'border-gray-100'
+      "
     >
       <div class="flex flex-wrap items-center justify-center gap-1">
         <!-- Menu Items -->
@@ -761,7 +799,9 @@ const menuItems = computed(() => {
       <div
         class="rounded-xl p-4 w-80 shadow-2xl space-y-3 animate-fade-in border backdrop-blur-md transition-colors duration-300"
         :class="
-          store.appConfig.background ? 'bg-black/60 border-white/10' : 'bg-white border-gray-100'
+          store.appConfig.background
+            ? 'bg-black/60 border-white/10'
+            : 'bg-white border-gray-100'
         "
       >
         <h3
@@ -813,7 +853,9 @@ const menuItems = computed(() => {
       <div
         class="rounded-xl p-4 w-80 shadow-2xl space-y-3 animate-fade-in border backdrop-blur-md transition-colors duration-300"
         :class="
-          store.appConfig.background ? 'bg-black/60 border-white/10' : 'bg-white border-gray-100'
+          store.appConfig.background
+            ? 'bg-black/60 border-white/10'
+            : 'bg-white border-gray-100'
         "
       >
         <h3
@@ -827,7 +869,9 @@ const menuItems = computed(() => {
           <div>
             <label
               class="text-xs opacity-70 mb-1 block"
-              :class="store.appConfig.background ? 'text-white' : 'text-gray-600'"
+              :class="
+                store.appConfig.background ? 'text-white' : 'text-gray-600'
+              "
               >标题</label
             >
             <input
@@ -845,7 +889,9 @@ const menuItems = computed(() => {
           <div>
             <label
               class="text-xs opacity-70 mb-1 block"
-              :class="store.appConfig.background ? 'text-white' : 'text-gray-600'"
+              :class="
+                store.appConfig.background ? 'text-white' : 'text-gray-600'
+              "
               >链接</label
             >
             <input
@@ -862,7 +908,9 @@ const menuItems = computed(() => {
           <div>
             <label
               class="text-xs opacity-70 mb-1 block"
-              :class="store.appConfig.background ? 'text-white' : 'text-gray-600'"
+              :class="
+                store.appConfig.background ? 'text-white' : 'text-gray-600'
+              "
               >图标 URL (可选)</label
             >
             <div class="flex gap-2">

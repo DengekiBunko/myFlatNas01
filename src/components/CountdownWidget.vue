@@ -46,7 +46,13 @@ const saveConfig = () => {
   showConfig.value = false;
 };
 
-const timeLeft = ref({ days: 0, hours: 0, minutes: 0, seconds: 0, daysCeil: 0 });
+const timeLeft = ref({
+  days: 0,
+  hours: 0,
+  minutes: 0,
+  seconds: 0,
+  daysCeil: 0,
+});
 const isExpired = ref(false);
 let timer: ReturnType<typeof setInterval> | null = null;
 
@@ -60,7 +66,9 @@ const isSmall = computed(
   () => (props.widget.colSpan ?? 1) <= 1 && (props.widget.rowSpan ?? 1) <= 1,
 );
 
-const displayDays = computed(() => (isSmall.value ? timeLeft.value.daysCeil : timeLeft.value.days));
+const displayDays = computed(() =>
+  isSmall.value ? timeLeft.value.daysCeil : timeLeft.value.days,
+);
 
 const calculate = () => {
   if (!props.widget.data?.targetDate) {
@@ -74,7 +82,13 @@ const calculate = () => {
     const diff = target - now;
 
     if (diff <= 0) {
-      timeLeft.value = { days: 0, hours: 0, minutes: 0, seconds: 0, daysCeil: 0 };
+      timeLeft.value = {
+        days: 0,
+        hours: 0,
+        minutes: 0,
+        seconds: 0,
+        daysCeil: 0,
+      };
       isExpired.value = true;
       return;
     }
@@ -135,9 +149,14 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
         <div
           class="bg-white text-gray-800 rounded-xl shadow-2xl w-full max-w-sm overflow-hidden flex flex-col animate-fade-in-up"
         >
-          <div class="p-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+          <div
+            class="p-4 border-b border-gray-100 flex justify-between items-center bg-gray-50"
+          >
             <div class="font-bold text-lg">倒计时设置</div>
-            <button @click="saveConfig" class="text-gray-400 hover:text-gray-600">
+            <button
+              @click="saveConfig"
+              class="text-gray-400 hover:text-gray-600"
+            >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 class="h-5 w-5"
@@ -155,7 +174,8 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
 
           <div class="p-5 flex flex-col gap-4">
             <div>
-              <label class="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-1.5"
+              <label
+                class="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-1.5"
                 >标题</label
               >
               <input
@@ -166,7 +186,8 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
             </div>
 
             <div>
-              <label class="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-1.5"
+              <label
+                class="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-1.5"
                 >目标时间</label
               >
               <input
@@ -177,7 +198,8 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
             </div>
 
             <div>
-              <label class="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-1.5"
+              <label
+                class="text-xs font-bold text-gray-500 uppercase tracking-wider block mb-1.5"
                 >风格</label
               >
               <div class="grid grid-cols-3 gap-2">
@@ -236,7 +258,10 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
     </div>
 
     <!-- Display Content -->
-    <div v-else class="w-full h-full flex flex-col items-center justify-center p-2 relative z-10">
+    <div
+      v-else
+      class="w-full h-full flex flex-col items-center justify-center p-2 relative z-10"
+    >
       <!-- Settings Button -->
       <button
         @click.stop="openConfig"
@@ -258,7 +283,9 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
       </button>
 
       <!-- Title -->
-      <div class="text-xs font-medium opacity-80 mb-1 uppercase tracking-wider truncate max-w-full">
+      <div
+        class="text-xs font-medium opacity-80 mb-1 uppercase tracking-wider truncate max-w-full"
+      >
         {{ widget.data.title || "倒计时" }}
       </div>
 
@@ -301,10 +328,18 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
       </div>
 
       <!-- Simple Style -->
-      <div v-else-if="widget.data.style === 'simple'" class="flex flex-col items-center">
-        <div class="font-bold font-mono text-blue-600" :class="isSmall ? 'text-5xl' : 'text-4xl'">
+      <div
+        v-else-if="widget.data.style === 'simple'"
+        class="flex flex-col items-center"
+      >
+        <div
+          class="font-bold font-mono text-blue-600"
+          :class="isSmall ? 'text-5xl' : 'text-4xl'"
+        >
           {{ displayDays
-          }}<span class="text-sm font-normal text-gray-400 ml-1" v-if="!isSmall">天</span>
+          }}<span class="text-sm font-normal text-gray-400 ml-1" v-if="!isSmall"
+            >天</span
+          >
         </div>
         <div v-if="isSmall" class="text-xs text-gray-400">天</div>
         <div v-else class="text-sm font-mono text-gray-500 mt-1">
@@ -315,7 +350,10 @@ const formatNum = (num: number) => num.toString().padStart(2, "0");
       </div>
 
       <!-- Neon Style -->
-      <div v-else-if="widget.data.style === 'neon'" class="flex flex-col items-center">
+      <div
+        v-else-if="widget.data.style === 'neon'"
+        class="flex flex-col items-center"
+      >
         <div
           class="font-bold font-mono text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400 drop-shadow-[0_0_5px_rgba(168,85,247,0.5)]"
           :class="isSmall ? 'text-5xl' : 'text-3xl'"
