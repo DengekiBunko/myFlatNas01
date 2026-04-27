@@ -128,7 +128,9 @@ const fetchSimpleIconsData = async () => {
   try {
     // 使用 Iconify API 替代 GitHub Raw，解决国内/Docker环境无法连接的问题
     // Iconify 返回 { prefix: "simple-icons", total: N, uncategorized: ["slug1", "slug2", ...] }
-    const res = await fetch("https://api.iconify.design/collection?prefix=simple-icons");
+    const res = await fetch(
+      "https://api.iconify.design/collection?prefix=simple-icons",
+    );
     if (res.ok) {
       const data = await res.json();
       // 将 uncategorized (slug 数组) 转换为 Fuse 可用的对象格式
@@ -270,10 +272,14 @@ const autoAdaptIcon = async () => {
 
     if (localMatches.length > 0) {
       if (localMatches.length === 1) {
-        console.log(`[Search] Auto-selecting single local match: ${localMatches[0]}`);
+        console.log(
+          `[Search] Auto-selecting single local match: ${localMatches[0]}`,
+        );
         form.value.icon = localMatches[0] || "";
       } else {
-        console.log(`[Search] Showing selection modal for ${localMatches.length} local matches`);
+        console.log(
+          `[Search] Showing selection modal for ${localMatches.length} local matches`,
+        );
         iconCandidates.value = localMatches;
         searchSource.value = "local";
         showIconSelection.value = true;
@@ -282,7 +288,9 @@ const autoAdaptIcon = async () => {
     }
 
     // Phase 2: API Fallback (Simple Icons)
-    console.log(`[Search] Phase 1 failed. Starting Phase 2 (API) for: "${searchTerm}"`);
+    console.log(
+      `[Search] Phase 1 failed. Starting Phase 2 (API) for: "${searchTerm}"`,
+    );
     await fetchSimpleIconsData();
     if (simpleIconsData.value) {
       const apiFuse = new Fuse(simpleIconsData.value, {
@@ -300,10 +308,14 @@ const autoAdaptIcon = async () => {
 
       if (apiMatches.length > 0) {
         if (apiMatches.length === 1) {
-          console.log(`[Search] Auto-selecting single API match: ${apiMatches[0]}`);
+          console.log(
+            `[Search] Auto-selecting single API match: ${apiMatches[0]}`,
+          );
           form.value.icon = apiMatches[0] || "";
         } else {
-          console.log(`[Search] Showing selection modal for ${apiMatches.length} API matches`);
+          console.log(
+            `[Search] Showing selection modal for ${apiMatches.length} API matches`,
+          );
           iconCandidates.value = apiMatches;
           searchSource.value = "api";
           showIconSelection.value = true;
@@ -313,7 +325,9 @@ const autoAdaptIcon = async () => {
     }
 
     // Phase 3: AliYun Icon Manager
-    console.log(`[Search] Phase 2 failed. Starting Phase 3 (AliYun) for: "${searchTerm}"`);
+    console.log(
+      `[Search] Phase 2 failed. Starting Phase 3 (AliYun) for: "${searchTerm}"`,
+    );
     await fetchAliIconsData();
     if (aliIconsData.value) {
       const aliFuse = new Fuse(aliIconsData.value, {
@@ -323,16 +337,22 @@ const autoAdaptIcon = async () => {
       });
 
       const aliResults = aliFuse.search(searchTerm);
-      const aliMatches = aliResults.map((result) => `${ALI_ICON_BASE_URL}${result.item.url}`);
+      const aliMatches = aliResults.map(
+        (result) => `${ALI_ICON_BASE_URL}${result.item.url}`,
+      );
 
       console.log(`[Search] Phase 3 found ${aliMatches.length} matches`);
 
       if (aliMatches.length > 0) {
         if (aliMatches.length === 1) {
-          console.log(`[Search] Auto-selecting single Ali match: ${aliMatches[0]}`);
+          console.log(
+            `[Search] Auto-selecting single Ali match: ${aliMatches[0]}`,
+          );
           form.value.icon = aliMatches[0] || "";
         } else {
-          console.log(`[Search] Showing selection modal for ${aliMatches.length} Ali matches`);
+          console.log(
+            `[Search] Showing selection modal for ${aliMatches.length} Ali matches`,
+          );
           iconCandidates.value = aliMatches;
           searchSource.value = "api";
           showIconSelection.value = true;
@@ -345,7 +365,9 @@ const autoAdaptIcon = async () => {
     const targetUrl = form.value.url || form.value.lanUrl;
     if (targetUrl) {
       const urlObj = new URL(targetUrl);
-      const domain = (urlObj.hostname.replace(/^www\./, "").split(".")[0] || "").toLowerCase();
+      const domain = (
+        urlObj.hostname.replace(/^www\./, "").split(".")[0] || ""
+      ).toLowerCase();
       if (domain) {
         const fallbackIcon = `https://cdn.simpleicons.org/${domain}`;
         if (await checkImageExists(fallbackIcon)) {
@@ -413,7 +435,9 @@ const searchAliIcons = async (searchTerm: string) => {
       });
 
       const aliResults = aliFuse.search(searchTerm);
-      const aliMatches = aliResults.map((result) => `${ALI_ICON_BASE_URL}${result.item.url}`);
+      const aliMatches = aliResults.map(
+        (result) => `${ALI_ICON_BASE_URL}${result.item.url}`,
+      );
 
       console.log(`[Search] Found ${aliMatches.length} matches`);
 
@@ -456,7 +480,9 @@ const onIconSelect = (icon: string) => {
 // Helper: 尝试从服务器获取 Base64 图标
 const fetchBase64Icon = async (url: string): Promise<string | null> => {
   try {
-    const res = await fetch(`/api/get-icon-base64?url=${encodeURIComponent(url)}`);
+    const res = await fetch(
+      `/api/get-icon-base64?url=${encodeURIComponent(url)}`,
+    );
     if (res.ok) {
       const data = await res.json();
       if (data.success && data.icon) {
@@ -631,7 +657,8 @@ const onImgLoad = () => {
 
 // 提交保存
 const submit = () => {
-  if (!form.value.title && !form.value.url) return alert("标题和链接总得写一个吧！");
+  if (!form.value.title && !form.value.url)
+    return alert("标题和链接总得写一个吧！");
 
   // ✨✨✨ 关键修改：将 groupId 一并传回，否则主页不知道加到哪个组 ✨✨✨
   emit("save", {
@@ -654,19 +681,28 @@ const submit = () => {
       <div
         class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50/50"
       >
-        <h3 class="text-lg font-bold text-gray-800">{{ data ? "修改项目" : "添加新项目" }}</h3>
+        <h3 class="text-lg font-bold text-gray-800">
+          {{ data ? "修改项目" : "添加新项目" }}
+        </h3>
 
         <div class="flex items-center gap-2 ml-auto mr-4">
           <span class="text-xs font-bold text-gray-500">公开显示</span>
           <label class="relative inline-flex items-center cursor-pointer">
-            <input type="checkbox" v-model="form.isPublic" class="sr-only peer" />
+            <input
+              type="checkbox"
+              v-model="form.isPublic"
+              class="sr-only peer"
+            />
             <div
               class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-green-500"
             ></div>
           </label>
         </div>
 
-        <button @click="close" class="text-gray-400 hover:text-gray-600 text-2xl leading-none">
+        <button
+          @click="close"
+          class="text-gray-400 hover:text-gray-600 text-2xl leading-none"
+        >
           &times;
         </button>
       </div>
@@ -694,8 +730,12 @@ const submit = () => {
             </div>
           </div>
           <div>
-            <label class="block text-sm font-medium text-gray-600 mb-1">标题颜色</label>
-            <div class="flex items-center h-[42px] px-2 border border-gray-200 rounded-lg bg-white">
+            <label class="block text-sm font-medium text-gray-600 mb-1"
+              >标题颜色</label
+            >
+            <div
+              class="flex items-center h-[42px] px-2 border border-gray-200 rounded-lg bg-white"
+            >
               <input
                 v-model="form.titleColor"
                 type="color"
@@ -716,7 +756,9 @@ const submit = () => {
 
         <div class="grid grid-cols-3 gap-2" v-if="!isVertical">
           <div>
-            <label class="block text-xs font-medium text-gray-500 mb-1">描述行 1 (上)</label>
+            <label class="block text-xs font-medium text-gray-500 mb-1"
+              >描述行 1 (上)</label
+            >
             <input
               v-model="form.description1"
               type="text"
@@ -725,7 +767,9 @@ const submit = () => {
             />
           </div>
           <div>
-            <label class="block text-xs font-medium text-gray-500 mb-1">描述行 2 (中)</label>
+            <label class="block text-xs font-medium text-gray-500 mb-1"
+              >描述行 2 (中)</label
+            >
             <input
               v-model="form.description2"
               type="text"
@@ -734,7 +778,9 @@ const submit = () => {
             />
           </div>
           <div>
-            <label class="block text-xs font-medium text-gray-500 mb-1">描述行 3 (下)</label>
+            <label class="block text-xs font-medium text-gray-500 mb-1"
+              >描述行 3 (下)</label
+            >
             <input
               v-model="form.description3"
               type="text"
@@ -767,7 +813,10 @@ const submit = () => {
 
         <div>
           <label class="block text-sm font-medium text-gray-600 mb-1"
-            >内网链接 <span class="text-gray-400 text-xs">(选填，内网访问时优先跳转)</span></label
+            >内网链接
+            <span class="text-gray-400 text-xs"
+              >(选填，内网访问时优先跳转)</span
+            ></label
           >
           <input
             v-model="form.lanUrl"
@@ -781,13 +830,17 @@ const submit = () => {
           <div class="flex items-start justify-between gap-4 mb-3">
             <div class="flex-1">
               <div class="flex items-center gap-4 mb-2">
-                <label class="text-sm font-medium text-gray-600">图标样式</label>
+                <label class="text-sm font-medium text-gray-600"
+                  >图标样式</label
+                >
                 <div class="flex bg-gray-100 p-1 rounded-lg">
                   <button
                     @click="iconType = 'image'"
                     class="px-3 py-1 rounded-md text-xs font-medium transition-all"
                     :class="
-                      iconType === 'image' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500'
+                      iconType === 'image'
+                        ? 'bg-white text-blue-600 shadow-sm'
+                        : 'text-gray-500'
                     "
                   >
                     🖼️ 图片
@@ -796,7 +849,9 @@ const submit = () => {
                     @click="iconType = 'emoji'"
                     class="px-3 py-1 rounded-md text-xs font-medium transition-all"
                     :class="
-                      iconType === 'emoji' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500'
+                      iconType === 'emoji'
+                        ? 'bg-white text-blue-600 shadow-sm'
+                        : 'text-gray-500'
                     "
                   >
                     😊 Emoji
@@ -850,7 +905,9 @@ const submit = () => {
                   v-if="form.icon"
                   :src="form.icon"
                   class="w-full h-full object-cover transition-transform duration-200"
-                  :style="{ transform: `scale(${(form.iconSize ?? 100) / 100})` }"
+                  :style="{
+                    transform: `scale(${(form.iconSize ?? 100) / 100})`,
+                  }"
                   @error="handleIconError"
                   @load="onImgLoad"
                 />
@@ -908,7 +965,9 @@ const submit = () => {
                 step="5"
                 class="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-500"
               />
-              <span class="text-xs text-gray-500 w-8 text-right">{{ form.iconSize }}%</span>
+              <span class="text-xs text-gray-500 w-8 text-right"
+                >{{ form.iconSize }}%</span
+              >
             </div>
 
             <IconUploader v-model="form.icon" />
@@ -918,7 +977,9 @@ const submit = () => {
         <div class="pt-4 border-t border-gray-100">
           <label class="block text-sm font-medium text-gray-600 mb-2"
             >卡片背景
-            <span class="text-xs text-gray-400 font-normal">(可选，支持模糊和遮罩效果)</span></label
+            <span class="text-xs text-gray-400 font-normal"
+              >(可选，支持模糊和遮罩效果)</span
+            ></label
           >
           <div class="space-y-3">
             <div class="flex items-center gap-2">
@@ -955,7 +1016,9 @@ const submit = () => {
               class="grid grid-cols-2 gap-4 mt-2 p-3 bg-gray-50 rounded-lg"
             >
               <div>
-                <label class="block text-xs text-gray-500 mb-1 flex justify-between">
+                <label
+                  class="block text-xs text-gray-500 mb-1 flex justify-between"
+                >
                   <span>模糊半径</span>
                   <span>{{ form.backgroundBlur }}px</span>
                 </label>
@@ -969,9 +1032,13 @@ const submit = () => {
                 />
               </div>
               <div>
-                <label class="block text-xs text-gray-500 mb-1 flex justify-between">
+                <label
+                  class="block text-xs text-gray-500 mb-1 flex justify-between"
+                >
                   <span>遮罩浓度</span>
-                  <span>{{ Math.round((form.backgroundMask || 0) * 100) }}%</span>
+                  <span
+                    >{{ Math.round((form.backgroundMask || 0) * 100) }}%</span
+                  >
                 </label>
                 <input
                   type="range"
@@ -987,7 +1054,9 @@ const submit = () => {
         </div>
       </div>
 
-      <div class="px-6 py-4 bg-gray-50 flex justify-end gap-3 border-t border-gray-100">
+      <div
+        class="px-6 py-4 bg-gray-50 flex justify-end gap-3 border-t border-gray-100"
+      >
         <button
           @click="close"
           class="px-4 py-2 rounded-lg text-gray-600 hover:bg-gray-200 transition-colors"

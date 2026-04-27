@@ -139,7 +139,10 @@ const bgAlpha = computed({
         class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50/50"
       >
         <h3 class="text-lg font-bold text-gray-800">分组设置</h3>
-        <button @click="close" class="text-gray-400 hover:text-gray-600 text-2xl leading-none">
+        <button
+          @click="close"
+          class="text-gray-400 hover:text-gray-600 text-2xl leading-none"
+        >
           &times;
         </button>
       </div>
@@ -148,18 +151,30 @@ const bgAlpha = computed({
       <div class="p-6 space-y-6 max-h-[70vh] overflow-y-auto">
         <!-- Group Title -->
         <div>
-          <label class="block text-sm font-bold text-gray-600 mb-2">分组标题</label>
+          <label class="block text-sm font-bold text-gray-600 mb-2"
+            >分组标题</label
+          >
           <div class="flex gap-3 mb-3">
             <input
               :value="group.title"
-              @input="(e) => updateGroup({ title: (e.target as HTMLInputElement).value })"
+              @input="
+                (e) =>
+                  updateGroup({ title: (e.target as HTMLInputElement).value })
+              "
               type="text"
               class="flex-1 px-4 py-2 rounded-lg border border-gray-200 focus:border-blue-500 outline-none transition-colors"
             />
             <input
               type="color"
-              :value="group.titleColor || store.appConfig.titleColor || '#374151'"
-              @input="(e) => updateGroup({ titleColor: (e.target as HTMLInputElement).value })"
+              :value="
+                group.titleColor || store.appConfig.titleColor || '#374151'
+              "
+              @input="
+                (e) =>
+                  updateGroup({
+                    titleColor: (e.target as HTMLInputElement).value,
+                  })
+              "
               class="w-10 h-10 rounded cursor-pointer border-0 p-0"
               title="标题颜色"
             />
@@ -171,7 +186,9 @@ const bgAlpha = computed({
           >
             <div class="flex flex-col">
               <span class="text-xs font-bold text-gray-700">公开此分组</span>
-              <span class="text-[10px] text-gray-400">允许未登录访客查看此分组内容</span>
+              <span class="text-[10px] text-gray-400"
+                >允许未登录访客查看此分组内容</span
+              >
             </div>
             <label class="relative inline-flex items-center cursor-pointer">
               <input
@@ -192,14 +209,19 @@ const bgAlpha = computed({
           >
             <div class="flex flex-col">
               <span class="text-xs font-bold text-gray-700">自动隐藏标题</span>
-              <span class="text-[10px] text-gray-400">鼠标悬停时才显示组名和操作按钮</span>
+              <span class="text-[10px] text-gray-400"
+                >鼠标悬停时才显示组名和操作按钮</span
+              >
             </div>
             <label class="relative inline-flex items-center cursor-pointer">
               <input
                 type="checkbox"
                 :checked="!!group.autoHideTitle"
                 @change="
-                  (e) => updateGroup({ autoHideTitle: (e.target as HTMLInputElement).checked })
+                  (e) =>
+                    updateGroup({
+                      autoHideTitle: (e.target as HTMLInputElement).checked,
+                    })
                 "
                 class="sr-only peer"
               />
@@ -214,7 +236,9 @@ const bgAlpha = computed({
 
         <!-- Layout & Spacing -->
         <div>
-          <h4 class="text-sm font-bold text-gray-800 mb-4 flex items-center gap-2">
+          <h4
+            class="text-sm font-bold text-gray-800 mb-4 flex items-center gap-2"
+          >
             <span>📐 布局与间距</span>
             <span
               v-if="group.cardLayout || group.gridGap"
@@ -226,13 +250,16 @@ const bgAlpha = computed({
           <div class="space-y-4">
             <!-- Card Layout -->
             <div>
-              <label class="text-xs font-bold text-gray-500 mb-2 block">卡片布局</label>
+              <label class="text-xs font-bold text-gray-500 mb-2 block"
+                >卡片布局</label
+              >
               <div class="flex gap-2 bg-gray-100 p-1 rounded-lg">
                 <button
                   @click="updateGroup({ cardLayout: 'vertical' })"
                   class="flex-1 py-1.5 text-xs rounded-md transition-all flex items-center justify-center gap-1"
                   :class="
-                    (group.cardLayout || store.appConfig.cardLayout) === 'vertical'
+                    (group.cardLayout || store.appConfig.cardLayout) ===
+                    'vertical'
                       ? 'bg-white shadow-sm text-blue-600 font-bold'
                       : 'text-gray-500 hover:text-gray-700'
                   "
@@ -243,7 +270,8 @@ const bgAlpha = computed({
                   @click="updateGroup({ cardLayout: 'horizontal' })"
                   class="flex-1 py-1.5 text-xs rounded-md transition-all flex items-center justify-center gap-1"
                   :class="
-                    (group.cardLayout || store.appConfig.cardLayout) === 'horizontal'
+                    (group.cardLayout || store.appConfig.cardLayout) ===
+                    'horizontal'
                       ? 'bg-white shadow-sm text-blue-600 font-bold'
                       : 'text-gray-500 hover:text-gray-700'
                   "
@@ -257,7 +285,8 @@ const bgAlpha = computed({
             <div>
               <div class="flex justify-between mb-2">
                 <label class="text-xs font-bold text-gray-500">卡片间距</label>
-                <span class="text-xs font-mono text-blue-600 bg-blue-50 px-1.5 rounded"
+                <span
+                  class="text-xs font-mono text-blue-600 bg-blue-50 px-1.5 rounded"
                   >{{ group.gridGap ?? store.appConfig.gridGap }}px</span
                 >
               </div>
@@ -265,7 +294,10 @@ const bgAlpha = computed({
                 type="range"
                 :value="group.gridGap ?? store.appConfig.gridGap"
                 @input="
-                  (e) => updateGroup({ gridGap: parseInt((e.target as HTMLInputElement).value) })
+                  (e) =>
+                    updateGroup({
+                      gridGap: parseInt((e.target as HTMLInputElement).value),
+                    })
                 "
                 min="4"
                 max="32"
@@ -278,15 +310,21 @@ const bgAlpha = computed({
             <div>
               <div class="flex justify-between mb-2">
                 <label class="text-xs font-bold text-gray-500">卡片大小</label>
-                <span class="text-xs font-mono text-blue-600 bg-blue-50 px-1.5 rounded"
-                  >{{ group.cardSize ?? store.appConfig.cardSize ?? 120 }}px</span
+                <span
+                  class="text-xs font-mono text-blue-600 bg-blue-50 px-1.5 rounded"
+                  >{{
+                    group.cardSize ?? store.appConfig.cardSize ?? 120
+                  }}px</span
                 >
               </div>
               <input
                 type="range"
                 :value="group.cardSize ?? store.appConfig.cardSize ?? 120"
                 @input="
-                  (e) => updateGroup({ cardSize: parseInt((e.target as HTMLInputElement).value) })
+                  (e) =>
+                    updateGroup({
+                      cardSize: parseInt((e.target as HTMLInputElement).value),
+                    })
                 "
                 min="60"
                 max="216"
@@ -299,15 +337,21 @@ const bgAlpha = computed({
             <div>
               <div class="flex justify-between mb-2">
                 <label class="text-xs font-bold text-gray-500">图标大小</label>
-                <span class="text-xs font-mono text-blue-600 bg-blue-50 px-1.5 rounded"
-                  >{{ group.iconSize ?? store.appConfig.iconSize ?? 48 }}px</span
+                <span
+                  class="text-xs font-mono text-blue-600 bg-blue-50 px-1.5 rounded"
+                  >{{
+                    group.iconSize ?? store.appConfig.iconSize ?? 48
+                  }}px</span
                 >
               </div>
               <input
                 type="range"
                 :value="group.iconSize ?? store.appConfig.iconSize ?? 48"
                 @input="
-                  (e) => updateGroup({ iconSize: parseInt((e.target as HTMLInputElement).value) })
+                  (e) =>
+                    updateGroup({
+                      iconSize: parseInt((e.target as HTMLInputElement).value),
+                    })
                 "
                 min="20"
                 max="100"
@@ -322,10 +366,16 @@ const bgAlpha = computed({
 
         <!-- Card Style -->
         <div>
-          <h4 class="text-sm font-bold text-gray-800 mb-4 flex items-center gap-2">
+          <h4
+            class="text-sm font-bold text-gray-800 mb-4 flex items-center gap-2"
+          >
             <span>🎨 卡片样式</span>
             <span
-              v-if="group.cardBgColor || group.showCardBackground !== undefined || group.iconShape"
+              v-if="
+                group.cardBgColor ||
+                group.showCardBackground !== undefined ||
+                group.iconShape
+              "
               class="text-[10px] px-2 py-0.5 bg-purple-100 text-purple-600 rounded-full"
               >已自定义</span
             >
@@ -340,13 +390,23 @@ const bgAlpha = computed({
               </div>
               <div class="flex items-center gap-3">
                 <!-- Card Title Color -->
-                <div class="flex flex-col items-center gap-1" title="卡片标题颜色">
+                <div
+                  class="flex flex-col items-center gap-1"
+                  title="卡片标题颜色"
+                >
                   <span class="text-[10px] text-gray-400">文字</span>
                   <input
                     type="color"
-                    :value="group.cardTitleColor || store.appConfig.cardTitleColor || '#111827'"
+                    :value="
+                      group.cardTitleColor ||
+                      store.appConfig.cardTitleColor ||
+                      '#111827'
+                    "
                     @input="
-                      (e) => updateGroup({ cardTitleColor: (e.target as HTMLInputElement).value })
+                      (e) =>
+                        updateGroup({
+                          cardTitleColor: (e.target as HTMLInputElement).value,
+                        })
                     "
                     class="w-6 h-6 rounded-full cursor-pointer border-0 p-0 overflow-hidden shadow-sm"
                   />
@@ -355,10 +415,16 @@ const bgAlpha = computed({
                 <div class="w-px h-8 bg-gray-200 mx-1"></div>
 
                 <!-- Card Background Color -->
-                <div class="flex flex-col items-center gap-1" title="卡片背景颜色">
+                <div
+                  class="flex flex-col items-center gap-1"
+                  title="卡片背景颜色"
+                >
                   <span class="text-[10px] text-gray-400">背景</span>
                   <input
-                    v-if="group.showCardBackground ?? store.appConfig.showCardBackground"
+                    v-if="
+                      group.showCardBackground ??
+                      store.appConfig.showCardBackground
+                    "
                     type="color"
                     v-model="bgHex"
                     class="w-6 h-6 rounded-full cursor-pointer border-0 p-0 overflow-hidden shadow-sm"
@@ -368,7 +434,10 @@ const bgAlpha = computed({
                 <!-- Opacity Slider -->
                 <div
                   class="flex flex-col items-center gap-1 w-16"
-                  v-if="group.showCardBackground ?? store.appConfig.showCardBackground"
+                  v-if="
+                    group.showCardBackground ??
+                    store.appConfig.showCardBackground
+                  "
                 >
                   <span class="text-[10px] text-gray-400"
                     >透明度 {{ Math.round(bgAlpha * 100) }}%</span
@@ -386,14 +455,20 @@ const bgAlpha = computed({
                 <!-- Show Background Toggle -->
                 <div class="flex flex-col items-center gap-1">
                   <span class="text-[10px] text-gray-400">显示</span>
-                  <label class="relative inline-flex items-center cursor-pointer">
+                  <label
+                    class="relative inline-flex items-center cursor-pointer"
+                  >
                     <input
                       type="checkbox"
-                      :checked="group.showCardBackground ?? store.appConfig.showCardBackground"
+                      :checked="
+                        group.showCardBackground ??
+                        store.appConfig.showCardBackground
+                      "
                       @change="
                         (e) =>
                           updateGroup({
-                            showCardBackground: (e.target as HTMLInputElement).checked,
+                            showCardBackground: (e.target as HTMLInputElement)
+                              .checked,
                           })
                       "
                       class="sr-only peer"
@@ -410,14 +485,19 @@ const bgAlpha = computed({
             <div class="border-t border-gray-100 pt-4">
               <label class="text-xs font-bold text-gray-500 mb-2 block">
                 卡片背景图
-                <span class="text-[10px] font-normal text-gray-400">(应用到组内所有卡片)</span>
+                <span class="text-[10px] font-normal text-gray-400"
+                  >(应用到组内所有卡片)</span
+                >
               </label>
               <div class="space-y-3">
                 <div class="flex items-center gap-2">
                   <input
                     :value="group.backgroundImage"
                     @input="
-                      (e) => updateGroup({ backgroundImage: (e.target as HTMLInputElement).value })
+                      (e) =>
+                        updateGroup({
+                          backgroundImage: (e.target as HTMLInputElement).value,
+                        })
                     "
                     type="text"
                     placeholder="背景图 URL..."
@@ -435,7 +515,9 @@ const bgAlpha = computed({
 
                 <IconUploader
                   :modelValue="group.backgroundImage"
-                  @update:modelValue="(val) => updateGroup({ backgroundImage: val })"
+                  @update:modelValue="
+                    (val) => updateGroup({ backgroundImage: val })
+                  "
                   :crop="false"
                   :uploadOnly="true"
                   :previewStyle="{
@@ -452,7 +534,9 @@ const bgAlpha = computed({
                   class="grid grid-cols-2 gap-4 mt-2 p-3 bg-gray-50 rounded-lg"
                 >
                   <div>
-                    <label class="block text-[10px] text-gray-400 mb-1 flex justify-between">
+                    <label
+                      class="block text-[10px] text-gray-400 mb-1 flex justify-between"
+                    >
                       <span>模糊半径</span>
                       <span>{{ group.backgroundBlur ?? 6 }}px</span>
                     </label>
@@ -462,7 +546,9 @@ const bgAlpha = computed({
                       @input="
                         (e) =>
                           updateGroup({
-                            backgroundBlur: parseInt((e.target as HTMLInputElement).value),
+                            backgroundBlur: parseInt(
+                              (e.target as HTMLInputElement).value,
+                            ),
                           })
                       "
                       min="0"
@@ -472,9 +558,15 @@ const bgAlpha = computed({
                     />
                   </div>
                   <div>
-                    <label class="block text-[10px] text-gray-400 mb-1 flex justify-between">
+                    <label
+                      class="block text-[10px] text-gray-400 mb-1 flex justify-between"
+                    >
                       <span>遮罩浓度</span>
-                      <span>{{ Math.round((group.backgroundMask ?? 0.3) * 100) }}%</span>
+                      <span
+                        >{{
+                          Math.round((group.backgroundMask ?? 0.3) * 100)
+                        }}%</span
+                      >
                     </label>
                     <input
                       type="range"
@@ -482,7 +574,9 @@ const bgAlpha = computed({
                       @input="
                         (e) =>
                           updateGroup({
-                            backgroundMask: parseFloat((e.target as HTMLInputElement).value),
+                            backgroundMask: parseFloat(
+                              (e.target as HTMLInputElement).value,
+                            ),
                           })
                       "
                       min="0"
@@ -497,11 +591,18 @@ const bgAlpha = computed({
 
             <!-- Icon Shape -->
             <div>
-              <label class="text-xs font-bold text-gray-500 mb-2 block">图标形状</label>
+              <label class="text-xs font-bold text-gray-500 mb-2 block"
+                >图标形状</label
+              >
               <div class="flex gap-3 items-center">
                 <select
                   :value="group.iconShape || store.appConfig.iconShape"
-                  @change="(e) => updateGroup({ iconShape: (e.target as HTMLInputElement).value })"
+                  @change="
+                    (e) =>
+                      updateGroup({
+                        iconShape: (e.target as HTMLInputElement).value,
+                      })
+                  "
                   class="flex-1 px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm outline-none focus:border-blue-500"
                 >
                   <option value="none">无形状</option>
@@ -515,7 +616,9 @@ const bgAlpha = computed({
                   <option value="hexagon">六边形</option>
                   <option value="octagon">八边形</option>
                 </select>
-                <div class="w-10 h-10 flex items-center justify-center bg-gray-100 rounded-lg">
+                <div
+                  class="w-10 h-10 flex items-center justify-center bg-gray-100 rounded-lg"
+                >
                   <IconShape
                     :shape="group.iconShape || store.appConfig.iconShape"
                     :size="24"

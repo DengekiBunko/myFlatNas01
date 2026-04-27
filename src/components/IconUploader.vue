@@ -104,7 +104,13 @@ const confirmCrop = () => {
 
 <template>
   <div class="w-full">
-    <input ref="fileInput" type="file" accept="image/*" class="hidden" @change="onFileChange" />
+    <input
+      ref="fileInput"
+      type="file"
+      accept="image/*"
+      class="hidden"
+      @change="onFileChange"
+    />
 
     <div
       class="w-full h-32 border-2 border-dashed border-gray-300 rounded-xl flex flex-col items-center justify-center cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-all group relative overflow-hidden"
@@ -122,7 +128,10 @@ const confirmCrop = () => {
           :style="previewStyle"
         />
         <!-- 叠加遮罩层 -->
-        <div class="absolute inset-0 transition-all duration-300" :style="overlayStyle"></div>
+        <div
+          class="absolute inset-0 transition-all duration-300"
+          :style="overlayStyle"
+        ></div>
       </div>
 
       <div
@@ -133,7 +142,9 @@ const confirmCrop = () => {
             : ''
         "
       >
-        <span class="text-2xl text-gray-400 mb-1 group-hover:text-blue-500">+</span>
+        <span class="text-2xl text-gray-400 mb-1 group-hover:text-blue-500"
+          >+</span
+        >
         <span class="text-xs text-gray-500 group-hover:text-blue-600">{{
           uploadOnly ? "点击上传" : crop ? "点击上传 / 裁剪" : "从壁纸库选择"
         }}</span>
@@ -149,9 +160,14 @@ const confirmCrop = () => {
       <div
         class="bg-white w-full max-w-lg rounded-2xl overflow-hidden shadow-2xl flex flex-col h-[500px]"
       >
-        <div class="px-4 py-3 border-b border-gray-100 flex justify-between items-center">
+        <div
+          class="px-4 py-3 border-b border-gray-100 flex justify-between items-center"
+        >
           <h3 class="font-bold text-gray-700">裁剪图片</h3>
-          <button @click="showCropper = false" class="text-gray-400 hover:text-gray-600 text-xl">
+          <button
+            @click="showCropper = false"
+            class="text-gray-400 hover:text-gray-600 text-xl"
+          >
             &times;
           </button>
         </div>
@@ -170,7 +186,9 @@ const confirmCrop = () => {
         </div>
 
         <!-- Zoom Slider -->
-        <div class="px-4 py-2 bg-gray-800 flex items-center gap-3 border-t border-gray-700">
+        <div
+          class="px-4 py-2 bg-gray-800 flex items-center gap-3 border-t border-gray-700"
+        >
           <span class="text-gray-400 text-xs">🔍</span>
           <input
             type="range"

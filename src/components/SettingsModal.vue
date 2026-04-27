@@ -16,7 +16,9 @@ const store = useMainStore();
 
 const showWallpaperLibrary = ref(false);
 
-const handleWallpaperSelect = (payload: { url: string; type: string } | string) => {
+const handleWallpaperSelect = (
+  payload: { url: string; type: string } | string,
+) => {
   const url = typeof payload === "string" ? payload : payload.url;
   const type = typeof payload === "string" ? "pc" : payload.type;
 
@@ -28,8 +30,12 @@ const handleWallpaperSelect = (payload: { url: string; type: string } | string) 
 };
 
 const activeTab = ref("style");
-const dockerWidget = computed(() => store.widgets.find((w) => w.type === "docker"));
-const systemStatusWidget = computed(() => store.widgets.find((w) => w.type === "system-status"));
+const dockerWidget = computed(() =>
+  store.widgets.find((w) => w.type === "docker"),
+);
+const systemStatusWidget = computed(() =>
+  store.widgets.find((w) => w.type === "system-status"),
+);
 const sortedWidgets = computed(() => {
   const list = [...store.widgets];
   const playerIndex = list.findIndex((w) => w.type === "player");
@@ -54,7 +60,9 @@ onMounted(() => {
   // if (!hasDocker) { ... }
 });
 
-const testWeatherResult = ref<{ success: boolean; message: string } | null>(null);
+const testWeatherResult = ref<{ success: boolean; message: string } | null>(
+  null,
+);
 const isTestingWeather = ref(false);
 
 const testQWeather = async () => {
@@ -223,7 +231,8 @@ const handleLogin = async () => {
   }
 };
 const handleChangePassword = () => {
-  if (!newPasswordInput.value || newPasswordInput.value.length < 4) return alert("密码至少4位");
+  if (!newPasswordInput.value || newPasswordInput.value.length < 4)
+    return alert("密码至少4位");
   requestAuth(async () => {
     store.changePassword(newPasswordInput.value);
     await store.saveData(true);
@@ -245,7 +254,6 @@ const onMobileDockerDisplayChange = (e: Event) => {
 const userList = ref<string[]>([]);
 const newUser = ref("");
 const newPwd = ref("");
-const licenseKey = ref("");
 
 const loadUsers = async () => {
   if (store.username === "admin" && store.systemConfig.authMode === "multi") {
@@ -277,17 +285,6 @@ const handleDeleteUser = async (u: string) => {
   }
 };
 
-const handleUploadLicense = async () => {
-  if (!licenseKey.value) return alert("请输入密钥");
-  try {
-    await store.uploadLicense(licenseKey.value);
-    alert("密钥导入成功，限制已解除");
-    licenseKey.value = "";
-  } catch (e: unknown) {
-    alert((e as Error).message || "导入失败");
-  }
-};
-
 // Watch for tab change to load users
 watch(activeTab, (val) => {
   if (val === "account") {
@@ -300,7 +297,12 @@ const toggleAuthMode = async () => {
   const newMode = currentMode === "single" ? "multi" : "single";
 
   if (newMode === "single") {
-    if (!confirm("确定要切换到单用户模式吗？\n切换后将隐藏注册入口，默认登录 Admin 账户。")) return;
+    if (
+      !confirm(
+        "确定要切换到单用户模式吗？\n切换后将隐藏注册入口，默认登录 Admin 账户。",
+      )
+    )
+      return;
     performAuthModeSwitch(newMode);
   } else {
     // Show custom warning for multi-user mode switch
@@ -323,14 +325,18 @@ onMounted(() => {
 
 // 单用户模式：配置版本管理
 const versionLabel = ref("");
-const versions = ref<{ id: string; label: string; createdAt: number; size: number }[]>([]);
+const versions = ref<
+  { id: string; label: string; createdAt: number; size: number }[]
+>([]);
 const loadingVersions = ref(false);
 
 const fetchVersions = async () => {
   try {
     loadingVersions.value = true;
     const token = localStorage.getItem("flat-nas-token");
-    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+    };
     if (token) headers["Authorization"] = `Bearer ${token}`;
     const r = await fetch("/api/config-versions", { headers });
     if (!r.ok) return;
@@ -344,7 +350,9 @@ const fetchVersions = async () => {
 const saveVersion = async () => {
   try {
     const token = localStorage.getItem("flat-nas-token");
-    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+    };
     if (token) headers["Authorization"] = `Bearer ${token}`;
     const r = await fetch("/api/config-versions", {
       method: "POST",
@@ -367,7 +375,9 @@ const restoreVersion = async (id: string) => {
   try {
     if (!confirm("确认恢复该版本？当前配置将被覆盖（密码不变）")) return;
     const token = localStorage.getItem("flat-nas-token");
-    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+    };
     if (token) headers["Authorization"] = `Bearer ${token}`;
     const r = await fetch("/api/config-versions/restore", {
       method: "POST",
@@ -389,7 +399,9 @@ const deleteVersion = async (id: string) => {
   try {
     if (!confirm("确认删除该版本？此操作不可撤销")) return;
     const token = localStorage.getItem("flat-nas-token");
-    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+    };
     if (token) headers["Authorization"] = `Bearer ${token}`;
     const r = await fetch(`/api/config-versions/${encodeURIComponent(id)}`, {
       method: "DELETE",
@@ -466,13 +478,41 @@ const restoreMissingWidgets = () => {
       rowSpan: 1,
       isPublic: true,
     },
-    { id: "w1", type: "clock", enable: true, colSpan: 1, rowSpan: 1, isPublic: true },
-    { id: "w2", type: "weather", enable: true, colSpan: 1, rowSpan: 1, isPublic: true },
-    { id: "w3", type: "calendar", enable: true, colSpan: 1, rowSpan: 1, isPublic: true },
+    {
+      id: "w1",
+      type: "clock",
+      enable: true,
+      colSpan: 1,
+      rowSpan: 1,
+      isPublic: true,
+    },
+    {
+      id: "w2",
+      type: "weather",
+      enable: true,
+      colSpan: 1,
+      rowSpan: 1,
+      isPublic: true,
+    },
+    {
+      id: "w3",
+      type: "calendar",
+      enable: true,
+      colSpan: 1,
+      rowSpan: 1,
+      isPublic: true,
+    },
     { id: "w5", type: "search", enable: true, isPublic: true },
     { id: "w7", type: "quote", enable: true, isPublic: true },
     { id: "sidebar", type: "sidebar", enable: false, isPublic: true },
-    { id: "docker", type: "docker", enable: false, isPublic: true, colSpan: 1, rowSpan: 1 },
+    {
+      id: "docker",
+      type: "docker",
+      enable: false,
+      isPublic: true,
+      colSpan: 1,
+      rowSpan: 1,
+    },
     {
       id: "system-status",
       type: "system-status",
@@ -482,12 +522,54 @@ const restoreMissingWidgets = () => {
       rowSpan: 1,
       data: { useMock: false },
     },
-    { id: "memo", type: "memo", enable: true, colSpan: 1, rowSpan: 1, isPublic: true },
-    { id: "todo", type: "todo", enable: true, colSpan: 1, rowSpan: 1, isPublic: true },
-    { id: "calculator", type: "calculator", enable: true, colSpan: 1, rowSpan: 1, isPublic: true },
-    { id: "ip", type: "ip", enable: true, colSpan: 1, rowSpan: 1, isPublic: true },
-    { id: "hot", type: "hot", enable: true, colSpan: 1, rowSpan: 1, isPublic: true },
-    { id: "player", type: "player", enable: true, colSpan: 2, rowSpan: 1, isPublic: true },
+    {
+      id: "memo",
+      type: "memo",
+      enable: true,
+      colSpan: 1,
+      rowSpan: 1,
+      isPublic: true,
+    },
+    {
+      id: "todo",
+      type: "todo",
+      enable: true,
+      colSpan: 1,
+      rowSpan: 1,
+      isPublic: true,
+    },
+    {
+      id: "calculator",
+      type: "calculator",
+      enable: true,
+      colSpan: 1,
+      rowSpan: 1,
+      isPublic: true,
+    },
+    {
+      id: "ip",
+      type: "ip",
+      enable: true,
+      colSpan: 1,
+      rowSpan: 1,
+      isPublic: true,
+    },
+    {
+      id: "hot",
+      type: "hot",
+      enable: true,
+      colSpan: 1,
+      rowSpan: 1,
+      isPublic: true,
+    },
+    {
+      id: "player",
+      type: "player",
+      enable: true,
+      colSpan: 2,
+      rowSpan: 1,
+      isPublic: true,
+    },
   ];
 
   let addedCount = 0;
@@ -636,7 +718,10 @@ const handleFileChange = (event: Event) => {
             id: Date.now().toString() + "_" + gIdx,
             title: g.title || "New Group",
             items: (g.children || []).map(
-              (c: { title?: string; url?: string; lanUrl?: string }, cIdx: number) => ({
+              (
+                c: { title?: string; url?: string; lanUrl?: string },
+                cIdx: number,
+              ) => ({
                 id: Date.now().toString() + "_" + gIdx + "_" + cIdx,
                 title: c.title || "New Item",
                 url: c.url || "",
@@ -663,13 +748,17 @@ const handleFileChange = (event: Event) => {
           ...item,
           isPublic: item.isPublic ?? true,
         }));
-        data.groups = [{ id: Date.now().toString(), title: "默认分组", items: items }];
+        data.groups = [
+          { id: Date.now().toString(), title: "默认分组", items: items },
+        ];
       }
       if ("password" in data) {
         delete data.password;
       }
       const token = localStorage.getItem("flat-nas-token");
-      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+      };
       if (token) headers["Authorization"] = `Bearer ${token}`;
 
       const r = await fetch("/api/data/import", {
@@ -697,7 +786,9 @@ const handleReset = async () => {
     // 密码验证通过后直接执行
     try {
       const token = localStorage.getItem("flat-nas-token");
-      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+      };
       if (token) headers["Authorization"] = `Bearer ${token}`;
 
       const r = await fetch("/api/reset", {
@@ -723,7 +814,9 @@ const handleSaveAsDefault = async () => {
     // 密码验证通过后直接执行
     try {
       const token = localStorage.getItem("flat-nas-token");
-      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+      };
       if (token) headers["Authorization"] = `Bearer ${token}`;
 
       const r = await fetch("/api/default/save", {
@@ -819,7 +912,8 @@ const initialModalPosition = { x: 0, y: 0 };
 
 const onMouseDown = (e: MouseEvent) => {
   // Prevent dragging if clicking on interactive elements
-  if ((e.target as HTMLElement).closest("button, input, textarea, a, .no-drag")) return;
+  if ((e.target as HTMLElement).closest("button, input, textarea, a, .no-drag"))
+    return;
 
   isDragging.value = true;
   dragStart.x = e.clientX;
@@ -847,10 +941,15 @@ const onMouseUp = () => {
 </script>
 
 <template>
-  <div v-if="show" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+  <div
+    v-if="show"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4"
+  >
     <div
       class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col md:flex-row h-[600px] md:h-[480px] relative"
-      :style="{ transform: `translate(${modalPosition.x}px, ${modalPosition.y}px)` }"
+      :style="{
+        transform: `translate(${modalPosition.x}px, ${modalPosition.y}px)`,
+      }"
     >
       <button
         @click="close"
@@ -864,7 +963,11 @@ const onMouseUp = () => {
           stroke="currentColor"
           stroke-width="2.5"
         >
-          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M6 18L18 6M6 6l12 12"
+          />
         </svg>
       </button>
 
@@ -872,7 +975,9 @@ const onMouseUp = () => {
         class="w-full md:w-1/4 bg-gray-50 border-b md:border-b-0 md:border-r border-gray-100 p-4 flex flex-col md:flex-col shrink-0 cursor-move"
         @mousedown="onMouseDown"
       >
-        <h3 class="text-xl font-bold text-gray-800 mb-4 md:mb-6 px-2">⚙️ 设置</h3>
+        <h3 class="text-xl font-bold text-gray-800 mb-4 md:mb-6 px-2">
+          ⚙️ 设置
+        </h3>
         <nav
           class="flex flex-row md:flex-col gap-2 md:gap-0 md:space-y-1 overflow-x-auto md:overflow-visible pb-2 md:pb-0"
         >
@@ -964,7 +1069,9 @@ const onMouseUp = () => {
               <h4 class="text-lg font-bold mb-4 text-gray-800">基础信息</h4>
               <div class="space-y-2">
                 <div>
-                  <label class="text-sm font-bold text-gray-600 mb-1 block">网站标题</label>
+                  <label class="text-sm font-bold text-gray-600 mb-1 block"
+                    >网站标题</label
+                  >
                   <input
                     v-model="store.appConfig.customTitle"
                     type="text"
@@ -972,7 +1079,9 @@ const onMouseUp = () => {
                   />
                 </div>
                 <div>
-                  <label class="text-sm font-bold text-gray-600 mb-1 block">背景图片</label>
+                  <label class="text-sm font-bold text-gray-600 mb-1 block"
+                    >背景图片</label
+                  >
                   <div class="border border-gray-200 rounded-xl p-2 bg-white">
                     <IconUploader
                       v-model="store.appConfig.background"
@@ -1005,7 +1114,10 @@ const onMouseUp = () => {
               </div>
             </div>
 
-            <WallpaperLibrary v-model:show="showWallpaperLibrary" @select="handleWallpaperSelect" />
+            <WallpaperLibrary
+              v-model:show="showWallpaperLibrary"
+              @select="handleWallpaperSelect"
+            />
 
             <div class="bg-blue-50 border border-blue-100 rounded-xl p-4">
               <h4 class="text-lg font-bold mb-4 text-gray-800">布局与排版</h4>
@@ -1021,7 +1133,8 @@ const onMouseUp = () => {
                         : 'border-gray-200 text-gray-500 bg-white'
                     "
                   >
-                    <span>⬅️</span><span class="text-sm font-bold">标准布局</span>
+                    <span>⬅️</span
+                    ><span class="text-sm font-bold">标准布局</span>
                   </button>
                   <button
                     @click="store.appConfig.titleAlign = 'right'"
@@ -1032,7 +1145,8 @@ const onMouseUp = () => {
                         : 'border-gray-200 text-gray-500 bg-white'
                     "
                   >
-                    <span class="text-sm font-bold">反转布局</span><span>➡️</span>
+                    <span class="text-sm font-bold">反转布局</span
+                    ><span>➡️</span>
                   </button>
                 </div>
               </div>
@@ -1065,7 +1179,9 @@ const onMouseUp = () => {
                   </div>
                 </div>
                 <div>
-                  <h4 class="text-sm font-bold text-gray-600 mb-1">分组垂直间距</h4>
+                  <h4 class="text-sm font-bold text-gray-600 mb-1">
+                    分组垂直间距
+                  </h4>
                   <div class="flex items-center gap-2">
                     <input
                       type="range"
@@ -1083,7 +1199,9 @@ const onMouseUp = () => {
                 <div>
                   <h4 class="text-sm font-bold text-gray-600 mb-1">黑暗模式</h4>
                   <div class="flex items-center gap-2">
-                    <label class="relative inline-flex items-center cursor-pointer">
+                    <label
+                      class="relative inline-flex items-center cursor-pointer"
+                    >
                       <input
                         type="checkbox"
                         v-model="store.appConfig.empireMode"
@@ -1097,7 +1215,9 @@ const onMouseUp = () => {
                   </div>
                 </div>
                 <div>
-                  <h4 class="text-sm font-bold text-gray-600 mb-1">鼠标悬停效果</h4>
+                  <h4 class="text-sm font-bold text-gray-600 mb-1">
+                    鼠标悬停效果
+                  </h4>
                   <select
                     v-model="store.appConfig.mouseHoverEffect"
                     class="w-full px-3 py-2 border border-gray-200 rounded-xl focus:border-purple-500 outline-none text-sm bg-white"
@@ -1125,8 +1245,12 @@ const onMouseUp = () => {
               <h4 class="text-lg font-bold mb-4 text-gray-800">页脚设置</h4>
               <div class="space-y-2">
                 <div class="flex items-center justify-between">
-                  <label class="text-sm font-bold text-gray-600">显示访客统计</label>
-                  <label class="relative inline-flex items-center cursor-pointer">
+                  <label class="text-sm font-bold text-gray-600"
+                    >显示访客统计</label
+                  >
+                  <label
+                    class="relative inline-flex items-center cursor-pointer"
+                  >
                     <input
                       type="checkbox"
                       v-model="store.appConfig.showFooterStats"
@@ -1139,7 +1263,9 @@ const onMouseUp = () => {
                 </div>
                 <div class="grid grid-cols-2 gap-4">
                   <div>
-                    <label class="text-sm font-bold text-gray-600 mb-1 block">页脚高度 (px)</label>
+                    <label class="text-sm font-bold text-gray-600 mb-1 block"
+                      >页脚高度 (px)</label
+                    >
                     <div class="text-xs text-gray-400 mb-1">0 为自适应</div>
                     <input
                       type="number"
@@ -1166,7 +1292,9 @@ const onMouseUp = () => {
                     <label class="text-sm font-bold text-gray-600 mb-1 block"
                       >页脚距底部 (px)</label
                     >
-                    <div class="text-xs text-gray-400 mb-1">调整页脚垂直位置</div>
+                    <div class="text-xs text-gray-400 mb-1">
+                      调整页脚垂直位置
+                    </div>
                     <input
                       type="number"
                       v-model="store.appConfig.footerMarginBottom"
@@ -1204,7 +1332,9 @@ const onMouseUp = () => {
 
           <div v-if="activeTab === 'widgets'" class="space-y-4">
             <div class="flex items-center justify-between mb-4 mr-8">
-              <h4 class="text-lg font-bold text-gray-800 border-l-4 border-green-500 pl-3">
+              <h4
+                class="text-lg font-bold text-gray-800 border-l-4 border-green-500 pl-3"
+              >
                 桌面组件
               </h4>
               <div class="flex items-center gap-3 text-xs mr-[10px]">
@@ -1235,7 +1365,11 @@ const onMouseUp = () => {
             <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
               <template v-for="w in sortedWidgets" :key="w.id">
                 <div
-                  v-if="w.type !== 'iframe' && w.type !== 'countdown' && w.type !== 'docker'"
+                  v-if="
+                    w.type !== 'iframe' &&
+                    w.type !== 'countdown' &&
+                    w.type !== 'docker'
+                  "
                   :class="[
                     'border border-gray-100 rounded-xl bg-white hover:shadow-md transition-all relative',
                     w.type === 'player'
@@ -1258,7 +1392,9 @@ const onMouseUp = () => {
                       >
                         🎵
                       </div>
-                      <span class="font-bold text-gray-700 text-sm">随机音乐</span>
+                      <span class="font-bold text-gray-700 text-sm"
+                        >随机音乐</span
+                      >
                     </div>
                     <div class="flex items-center gap-2 flex-wrap">
                       <label
@@ -1276,39 +1412,64 @@ const onMouseUp = () => {
                       <span
                         v-if="uploadStatus"
                         class="text-xs"
-                        :class="uploadStatus.includes('失败') ? 'text-red-500' : 'text-green-500'"
+                        :class="
+                          uploadStatus.includes('失败')
+                            ? 'text-red-500'
+                            : 'text-green-500'
+                        "
                         >{{ uploadStatus }}</span
                       >
                     </div>
-                    <div class="flex items-center justify-center md:justify-end gap-3 md:gap-4">
+                    <div
+                      class="flex items-center justify-center md:justify-end gap-3 md:gap-4"
+                    >
                       <div class="flex flex-col items-center gap-0.5">
-                        <span class="text-[10px] text-gray-400 scale-90">公开</span>
-                        <label class="relative inline-flex items-center cursor-pointer" title="公开"
-                          ><input type="checkbox" v-model="w.isPublic" class="sr-only peer" />
+                        <span class="text-[10px] text-gray-400 scale-90"
+                          >公开</span
+                        >
+                        <label
+                          class="relative inline-flex items-center cursor-pointer"
+                          title="公开"
+                          ><input
+                            type="checkbox"
+                            v-model="w.isPublic"
+                            class="sr-only peer" />
                           <div
                             class="w-7 h-4 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-blue-500"
                           ></div
                         ></label>
                       </div>
                       <div class="flex flex-col items-center gap-0.5">
-                        <span class="text-[10px] text-gray-400 scale-90">启用</span>
-                        <label class="relative inline-flex items-center cursor-pointer" title="启用"
-                          ><input type="checkbox" v-model="w.enable" class="sr-only peer" />
+                        <span class="text-[10px] text-gray-400 scale-90"
+                          >启用</span
+                        >
+                        <label
+                          class="relative inline-flex items-center cursor-pointer"
+                          title="启用"
+                          ><input
+                            type="checkbox"
+                            v-model="w.enable"
+                            class="sr-only peer" />
                           <div
                             class="w-7 h-4 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-green-500"
                           ></div
                         ></label>
                       </div>
                       <div class="flex flex-col items-center gap-0.5">
-                        <span class="text-[10px] text-gray-400 scale-90">手机</span>
-                        <label class="relative inline-flex items-center cursor-pointer" title="手机"
+                        <span class="text-[10px] text-gray-400 scale-90"
+                          >手机</span
+                        >
+                        <label
+                          class="relative inline-flex items-center cursor-pointer"
+                          title="手机"
                           ><input
                             type="checkbox"
                             :checked="!w.hideOnMobile"
                             class="sr-only peer"
                             @change="
                               (e) => {
-                                w.hideOnMobile = !(e.target as HTMLInputElement).checked;
+                                w.hideOnMobile = !(e.target as HTMLInputElement)
+                                  .checked;
                                 store.saveData();
                               }
                             " />
@@ -1318,7 +1479,9 @@ const onMouseUp = () => {
                         ></label>
                       </div>
                       <div class="flex flex-col items-center gap-0.5">
-                        <span class="text-[10px] text-gray-400 scale-90">自动</span>
+                        <span class="text-[10px] text-gray-400 scale-90"
+                          >自动</span
+                        >
                         <label
                           class="relative inline-flex items-center cursor-pointer"
                           title="自动播放"
@@ -1343,7 +1506,8 @@ const onMouseUp = () => {
                       <template v-if="editingOpacityId === w.id">
                         <div class="w-full px-2" @click.stop>
                           <label class="text-[10px] text-gray-500 block mb-1"
-                            >透明度 {{ Math.round((w.opacity ?? 1) * 100) }}%</label
+                            >透明度
+                            {{ Math.round((w.opacity ?? 1) * 100) }}%</label
                           >
                           <input
                             type="range"
@@ -1353,21 +1517,29 @@ const onMouseUp = () => {
                             :value="w.opacity ?? 1"
                             @input="
                               (e) => {
-                                w.opacity = parseFloat((e.target as HTMLInputElement).value);
+                                w.opacity = parseFloat(
+                                  (e.target as HTMLInputElement).value,
+                                );
                                 store.saveData();
                               }
                             "
                             class="w-full h-1 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-500"
                           />
-                          <div class="flex items-center justify-between mt-2 gap-2">
-                            <label class="text-[10px] text-gray-500">文字颜色</label>
+                          <div
+                            class="flex items-center justify-between mt-2 gap-2"
+                          >
+                            <label class="text-[10px] text-gray-500"
+                              >文字颜色</label
+                            >
                             <div class="flex items-center gap-2">
                               <input
                                 type="color"
                                 :value="w.textColor || '#374151'"
                                 @input="
                                   (e) => {
-                                    w.textColor = (e.target as HTMLInputElement).value;
+                                    w.textColor = (
+                                      e.target as HTMLInputElement
+                                    ).value;
                                     store.saveData();
                                   }
                                 "
@@ -1430,7 +1602,8 @@ const onMouseUp = () => {
                                                         ? "📡"
                                                         : w.type === "sidebar"
                                                           ? "⬅️"
-                                                          : w.type === "custom-css"
+                                                          : w.type ===
+                                                              "custom-css"
                                                             ? "🎨"
                                                             : "🖥️"
                           }}
@@ -1469,15 +1642,20 @@ const onMouseUp = () => {
                                                         ? "全网热搜"
                                                         : w.type === "rss"
                                                           ? "RSS 阅读器"
-                                                          : w.type === "system-status"
+                                                          : w.type ===
+                                                              "system-status"
                                                             ? "宿主机状态"
-                                                            : w.type === "iframe"
+                                                            : w.type ===
+                                                                "iframe"
                                                               ? "万能窗口"
-                                                              : w.type === "countdown"
+                                                              : w.type ===
+                                                                  "countdown"
                                                                 ? "倒计时"
-                                                                : w.type === "docker"
+                                                                : w.type ===
+                                                                    "docker"
                                                                   ? "Docker 管理"
-                                                                  : w.type === "custom-css"
+                                                                  : w.type ===
+                                                                      "custom-css"
                                                                     ? "自定义组件"
                                                                     : `未知组件 (${w.type})`
                           }}
@@ -1488,33 +1666,52 @@ const onMouseUp = () => {
                       class="grid grid-cols-3 gap-2 w-full mt-2 md:flex md:items-center md:justify-center md:gap-4"
                     >
                       <div class="flex flex-col items-center gap-0.5">
-                        <span class="text-[10px] text-gray-400 scale-90">公开</span>
-                        <label class="relative inline-flex items-center cursor-pointer" title="公开"
-                          ><input type="checkbox" v-model="w.isPublic" class="sr-only peer" />
+                        <span class="text-[10px] text-gray-400 scale-90"
+                          >公开</span
+                        >
+                        <label
+                          class="relative inline-flex items-center cursor-pointer"
+                          title="公开"
+                          ><input
+                            type="checkbox"
+                            v-model="w.isPublic"
+                            class="sr-only peer" />
                           <div
                             class="w-7 h-4 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-blue-500"
                           ></div
                         ></label>
                       </div>
                       <div class="flex flex-col items-center gap-0.5">
-                        <span class="text-[10px] text-gray-400 scale-90">启用</span>
-                        <label class="relative inline-flex items-center cursor-pointer" title="启用"
-                          ><input type="checkbox" v-model="w.enable" class="sr-only peer" />
+                        <span class="text-[10px] text-gray-400 scale-90"
+                          >启用</span
+                        >
+                        <label
+                          class="relative inline-flex items-center cursor-pointer"
+                          title="启用"
+                          ><input
+                            type="checkbox"
+                            v-model="w.enable"
+                            class="sr-only peer" />
                           <div
                             class="w-7 h-4 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-green-500"
                           ></div
                         ></label>
                       </div>
                       <div class="flex flex-col items-center gap-0.5">
-                        <span class="text-[10px] text-gray-400 scale-90">手机</span>
-                        <label class="relative inline-flex items-center cursor-pointer" title="手机"
+                        <span class="text-[10px] text-gray-400 scale-90"
+                          >手机</span
+                        >
+                        <label
+                          class="relative inline-flex items-center cursor-pointer"
+                          title="手机"
                           ><input
                             type="checkbox"
                             :checked="!w.hideOnMobile"
                             class="sr-only peer"
                             @change="
                               (e) => {
-                                w.hideOnMobile = !(e.target as HTMLInputElement).checked;
+                                w.hideOnMobile = !(e.target as HTMLInputElement)
+                                  .checked;
                                 store.saveData();
                               }
                             " />
@@ -1523,8 +1720,13 @@ const onMouseUp = () => {
                           ></div
                         ></label>
                       </div>
-                      <div v-if="w.type === 'player'" class="flex flex-col items-center gap-0.5">
-                        <span class="text-[10px] text-gray-400 scale-90">自动</span>
+                      <div
+                        v-if="w.type === 'player'"
+                        class="flex flex-col items-center gap-0.5"
+                      >
+                        <span class="text-[10px] text-gray-400 scale-90"
+                          >自动</span
+                        >
                         <label
                           class="relative inline-flex items-center cursor-pointer"
                           title="自动播放"
@@ -1545,7 +1747,9 @@ const onMouseUp = () => {
             </div>
 
             <div class="border-2 border-blue-500 rounded-xl p-4 mt-6 bg-white">
-              <h4 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+              <h4
+                class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2"
+              >
                 <span class="text-2xl">⚙️</span> 高级组件配置
               </h4>
               <div class="space-y-8">
@@ -1558,10 +1762,15 @@ const onMouseUp = () => {
 
           <div v-if="activeTab === 'docker'" class="space-y-4">
             <div class="flex items-center justify-between mb-4 mr-8">
-              <h4 class="text-lg font-bold text-gray-800 border-l-4 border-blue-500 pl-3">
+              <h4
+                class="text-lg font-bold text-gray-800 border-l-4 border-blue-500 pl-3"
+              >
                 Docker 管理 (内测中)
               </h4>
-              <div v-if="dockerWidget" class="flex items-center gap-3 text-xs mr-[10px]">
+              <div
+                v-if="dockerWidget"
+                class="flex items-center gap-3 text-xs mr-[10px]"
+              >
                 <button
                   @click="checkDockerConnection"
                   class="bg-blue-50 text-blue-600 px-3 py-1 rounded-lg hover:bg-blue-100 transition-colors font-bold"
@@ -1574,14 +1783,17 @@ const onMouseUp = () => {
             <!-- Host Status Widget Section -->
             <div class="space-y-3 mb-6 pb-6 border-b border-gray-100">
               <div class="flex items-center justify-between">
-                <span class="text-sm font-bold text-gray-800">宿主机状态组件</span>
+                <span class="text-sm font-bold text-gray-800"
+                  >宿主机状态组件</span
+                >
                 <label class="relative inline-flex items-center cursor-pointer">
                   <input
                     type="checkbox"
                     :checked="systemStatusWidget?.enable"
                     @change="
                       (e) => {
-                        if ((e.target as HTMLInputElement).checked) enableSystemStatusWidget();
+                        if ((e.target as HTMLInputElement).checked)
+                          enableSystemStatusWidget();
                         else if (systemStatusWidget) {
                           systemStatusWidget.enable = false;
                           store.saveData();
@@ -1600,10 +1812,16 @@ const onMouseUp = () => {
                 v-if="systemStatusWidget && systemStatusWidget.enable"
                 class="animate-fade-in space-y-3"
               >
-                <div class="flex flex-wrap items-center gap-4 border-t border-gray-100 pt-3">
+                <div
+                  class="flex flex-wrap items-center gap-4 border-t border-gray-100 pt-3"
+                >
                   <div class="flex items-center gap-2">
-                    <span class="text-xs text-gray-700 font-medium">公开访问</span>
-                    <label class="relative inline-flex items-center cursor-pointer">
+                    <span class="text-xs text-gray-700 font-medium"
+                      >公开访问</span
+                    >
+                    <label
+                      class="relative inline-flex items-center cursor-pointer"
+                    >
                       <input
                         type="checkbox"
                         v-model="systemStatusWidget.isPublic"
@@ -1615,8 +1833,12 @@ const onMouseUp = () => {
                     </label>
                   </div>
                   <div class="flex items-center gap-2">
-                    <span class="text-xs text-gray-700 font-medium">手机端显示</span>
-                    <label class="relative inline-flex items-center cursor-pointer">
+                    <span class="text-xs text-gray-700 font-medium"
+                      >手机端显示</span
+                    >
+                    <label
+                      class="relative inline-flex items-center cursor-pointer"
+                    >
                       <input
                         type="checkbox"
                         :checked="!systemStatusWidget.hideOnMobile"
@@ -1630,12 +1852,17 @@ const onMouseUp = () => {
                   </div>
                   <div class="flex items-center gap-2">
                     <span class="text-xs text-gray-400">使用模拟数据</span>
-                    <label class="relative inline-flex items-center cursor-pointer">
+                    <label
+                      class="relative inline-flex items-center cursor-pointer"
+                    >
                       <input
                         type="checkbox"
                         :checked="!!systemStatusWidget.data?.useMock"
                         @change="
-                          (e) => toggleSystemStatusMock((e.target as HTMLInputElement).checked)
+                          (e) =>
+                            toggleSystemStatusMock(
+                              (e.target as HTMLInputElement).checked,
+                            )
                         "
                         class="sr-only peer"
                       />
@@ -1655,26 +1882,44 @@ const onMouseUp = () => {
               <div class="flex items-center justify-between">
                 <span class="text-sm font-bold text-gray-800">Docker 组件</span>
                 <label class="relative inline-flex items-center cursor-pointer">
-                  <input type="checkbox" v-model="dockerWidget.enable" class="sr-only peer" />
+                  <input
+                    type="checkbox"
+                    v-model="dockerWidget.enable"
+                    class="sr-only peer"
+                  />
                   <div
                     class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-500"
                   ></div>
                 </label>
               </div>
 
-              <div class="flex flex-wrap items-center gap-4 border-t border-gray-100 pt-3">
+              <div
+                class="flex flex-wrap items-center gap-4 border-t border-gray-100 pt-3"
+              >
                 <div class="flex items-center gap-2">
-                  <span class="text-xs text-gray-700 font-medium">公开访问</span>
-                  <label class="relative inline-flex items-center cursor-pointer">
-                    <input type="checkbox" v-model="dockerWidget.isPublic" class="sr-only peer" />
+                  <span class="text-xs text-gray-700 font-medium"
+                    >公开访问</span
+                  >
+                  <label
+                    class="relative inline-flex items-center cursor-pointer"
+                  >
+                    <input
+                      type="checkbox"
+                      v-model="dockerWidget.isPublic"
+                      class="sr-only peer"
+                    />
                     <div
                       class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-500"
                     ></div>
                   </label>
                 </div>
                 <div class="flex items-center gap-2">
-                  <span class="text-xs text-gray-700 font-medium">手机端显示</span>
-                  <label class="relative inline-flex items-center cursor-pointer">
+                  <span class="text-xs text-gray-700 font-medium"
+                    >手机端显示</span
+                  >
+                  <label
+                    class="relative inline-flex items-center cursor-pointer"
+                  >
                     <input
                       type="checkbox"
                       :checked="!dockerWidget.hideOnMobile"
@@ -1688,11 +1933,18 @@ const onMouseUp = () => {
                 </div>
                 <div class="flex items-center gap-2">
                   <span class="text-xs text-gray-400">支持启动/停止/重启</span>
-                  <label class="relative inline-flex items-center cursor-pointer">
+                  <label
+                    class="relative inline-flex items-center cursor-pointer"
+                  >
                     <input
                       type="checkbox"
                       :checked="!!dockerWidget.data?.useMock"
-                      @change="(e) => toggleDockerMock((e.target as HTMLInputElement).checked)"
+                      @change="
+                        (e) =>
+                          toggleDockerMock(
+                            (e.target as HTMLInputElement).checked,
+                          )
+                      "
                       class="sr-only peer"
                     />
                     <div
@@ -1702,14 +1954,18 @@ const onMouseUp = () => {
                   <span class="text-[10px] text-gray-500">使用模拟数据</span>
                 </div>
                 <div class="flex items-center gap-2">
-                  <span class="text-xs text-gray-700 font-medium">内网主机</span>
+                  <span class="text-xs text-gray-700 font-medium"
+                    >内网主机</span
+                  >
                   <input
                     :value="dockerWidget?.data?.lanHost"
                     @change="
                       (e) => {
                         if (dockerWidget) {
                           if (!dockerWidget.data) dockerWidget.data = {};
-                          dockerWidget.data.lanHost = (e.target as HTMLInputElement).value;
+                          dockerWidget.data.lanHost = (
+                            e.target as HTMLInputElement
+                          ).value;
                           store.saveData();
                         }
                       }
@@ -1740,14 +1996,24 @@ const onMouseUp = () => {
             </div>
           </div>
 
-          <div v-if="activeTab === 'universal-window'" class="flatnas-handshake-signal space-y-4">
+          <div
+            v-if="activeTab === 'universal-window'"
+            class="flatnas-handshake-signal space-y-4"
+          >
             <!-- Universal Window Widget Section -->
-            <div class="flex items-center justify-between mb-4 border-b border-gray-100 pb-4">
+            <div
+              class="flex items-center justify-between mb-4 border-b border-gray-100 pb-4"
+            >
               <div class="flex items-center gap-2">
-                <h4 class="text-lg font-bold text-gray-800 border-l-4 border-purple-500 pl-3">
+                <h4
+                  class="text-lg font-bold text-gray-800 border-l-4 border-purple-500 pl-3"
+                >
                   万能窗口
                 </h4>
-                <span class="text-xs text-gray-400 bg-gray-100 px-2 py-1 rounded-full">可多开</span>
+                <span
+                  class="text-xs text-gray-400 bg-gray-100 px-2 py-1 rounded-full"
+                  >可多开</span
+                >
                 <button
                   @click="addIframeWidget"
                   class="px-3 py-1.5 text-xs font-medium bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition-colors flex items-center gap-1 ml-2"
@@ -1771,7 +2037,9 @@ const onMouseUp = () => {
                     </div>
                     <div class="flex flex-col">
                       <span class="font-bold text-gray-700">万能窗口</span>
-                      <span class="text-[10px] text-gray-400 font-mono">ID: {{ w.id }}</span>
+                      <span class="text-[10px] text-gray-400 font-mono"
+                        >ID: {{ w.id }}</span
+                      >
                     </div>
                   </div>
                   <div class="flex items-center gap-6">
@@ -1783,8 +2051,10 @@ const onMouseUp = () => {
                       删除
                     </button>
                     <div class="flex flex-col items-end gap-1">
-                      <span class="text-[10px] text-gray-400 font-medium">公开</span
-                      ><label class="relative inline-flex items-center cursor-pointer"
+                      <span class="text-[10px] text-gray-400 font-medium"
+                        >公开</span
+                      ><label
+                        class="relative inline-flex items-center cursor-pointer"
                         ><input
                           type="checkbox"
                           v-model="w.isPublic"
@@ -1796,15 +2066,18 @@ const onMouseUp = () => {
                       ></label>
                     </div>
                     <div class="flex flex-col items-end gap-1">
-                      <span class="text-[10px] text-gray-400 font-medium">手机</span
-                      ><label class="relative inline-flex items-center cursor-pointer"
+                      <span class="text-[10px] text-gray-400 font-medium"
+                        >手机</span
+                      ><label
+                        class="relative inline-flex items-center cursor-pointer"
                         ><input
                           type="checkbox"
                           :checked="!w.hideOnMobile"
                           class="sr-only peer"
                           @change="
                             (e) => {
-                              w.hideOnMobile = !(e.target as HTMLInputElement).checked;
+                              w.hideOnMobile = !(e.target as HTMLInputElement)
+                                .checked;
                               store.saveData();
                             }
                           " />
@@ -1814,8 +2087,10 @@ const onMouseUp = () => {
                       ></label>
                     </div>
                     <div class="flex flex-col items-end gap-1">
-                      <span class="text-[10px] text-gray-400 font-medium">启用</span
-                      ><label class="relative inline-flex items-center cursor-pointer"
+                      <span class="text-[10px] text-gray-400 font-medium"
+                        >启用</span
+                      ><label
+                        class="relative inline-flex items-center cursor-pointer"
                         ><input
                           type="checkbox"
                           v-model="w.enable"
@@ -1828,7 +2103,9 @@ const onMouseUp = () => {
                     </div>
                   </div>
                 </div>
-                <div class="w-full bg-white p-3 rounded-lg border border-gray-100 space-y-3">
+                <div
+                  class="w-full bg-white p-3 rounded-lg border border-gray-100 space-y-3"
+                >
                   <div>
                     <label class="block text-xs font-bold text-gray-600 mb-1"
                       >外网/默认地址 (URL)</label
@@ -1845,7 +2122,8 @@ const onMouseUp = () => {
                       class="block text-xs font-bold text-gray-600 mb-1 flex items-center gap-1"
                     >
                       <span>内网地址 (LAN URL)</span>
-                      <span class="text-[10px] font-normal text-gray-400 bg-gray-100 px-1.5 rounded"
+                      <span
+                        class="text-[10px] font-normal text-gray-400 bg-gray-100 px-1.5 rounded"
                         >内网优先</span
                       >
                     </label>
@@ -1873,12 +2151,19 @@ const onMouseUp = () => {
             </template>
 
             <!-- Countdown Widget Section -->
-            <div class="flex items-center justify-between mb-4 border-b border-gray-100 pb-4 mt-8">
+            <div
+              class="flex items-center justify-between mb-4 border-b border-gray-100 pb-4 mt-8"
+            >
               <div class="flex items-center gap-2">
-                <h4 class="text-lg font-bold text-gray-800 border-l-4 border-red-500 pl-3">
+                <h4
+                  class="text-lg font-bold text-gray-800 border-l-4 border-red-500 pl-3"
+                >
                   倒计时
                 </h4>
-                <span class="text-xs text-gray-400 bg-gray-100 px-2 py-1 rounded-full">可多开</span>
+                <span
+                  class="text-xs text-gray-400 bg-gray-100 px-2 py-1 rounded-full"
+                  >可多开</span
+                >
                 <button
                   @click="addCountdownWidget"
                   class="px-3 py-1.5 text-xs font-medium bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors flex items-center gap-1 ml-2"
@@ -1902,7 +2187,9 @@ const onMouseUp = () => {
                     </div>
                     <div class="flex flex-col">
                       <span class="font-bold text-gray-700">倒计时</span>
-                      <span class="text-[10px] text-gray-400 font-mono">ID: {{ w.id }}</span>
+                      <span class="text-[10px] text-gray-400 font-mono"
+                        >ID: {{ w.id }}</span
+                      >
                     </div>
                   </div>
                   <div class="flex items-center gap-6">
@@ -1914,8 +2201,10 @@ const onMouseUp = () => {
                       删除
                     </button>
                     <div class="flex flex-col items-end gap-1">
-                      <span class="text-[10px] text-gray-400 font-medium">公开</span
-                      ><label class="relative inline-flex items-center cursor-pointer"
+                      <span class="text-[10px] text-gray-400 font-medium"
+                        >公开</span
+                      ><label
+                        class="relative inline-flex items-center cursor-pointer"
                         ><input
                           type="checkbox"
                           v-model="w.isPublic"
@@ -1927,15 +2216,18 @@ const onMouseUp = () => {
                       ></label>
                     </div>
                     <div class="flex flex-col items-end gap-1">
-                      <span class="text-[10px] text-gray-400 font-medium">手机</span
-                      ><label class="relative inline-flex items-center cursor-pointer"
+                      <span class="text-[10px] text-gray-400 font-medium"
+                        >手机</span
+                      ><label
+                        class="relative inline-flex items-center cursor-pointer"
                         ><input
                           type="checkbox"
                           :checked="!w.hideOnMobile"
                           class="sr-only peer"
                           @change="
                             (e) => {
-                              w.hideOnMobile = !(e.target as HTMLInputElement).checked;
+                              w.hideOnMobile = !(e.target as HTMLInputElement)
+                                .checked;
                               store.saveData();
                             }
                           " />
@@ -1945,8 +2237,10 @@ const onMouseUp = () => {
                       ></label>
                     </div>
                     <div class="flex flex-col items-end gap-1">
-                      <span class="text-[10px] text-gray-400 font-medium">启用</span
-                      ><label class="relative inline-flex items-center cursor-pointer"
+                      <span class="text-[10px] text-gray-400 font-medium"
+                        >启用</span
+                      ><label
+                        class="relative inline-flex items-center cursor-pointer"
                         ><input
                           type="checkbox"
                           v-model="w.enable"
@@ -1959,9 +2253,13 @@ const onMouseUp = () => {
                     </div>
                   </div>
                 </div>
-                <div class="w-full bg-white p-3 rounded-lg border border-gray-100 space-y-3">
+                <div
+                  class="w-full bg-white p-3 rounded-lg border border-gray-100 space-y-3"
+                >
                   <div>
-                    <label class="block text-xs font-bold text-gray-600 mb-1">标题</label>
+                    <label class="block text-xs font-bold text-gray-600 mb-1"
+                      >标题</label
+                    >
                     <input
                       v-model="w.data.title"
                       type="text"
@@ -1970,7 +2268,9 @@ const onMouseUp = () => {
                     />
                   </div>
                   <div>
-                    <label class="block text-xs font-bold text-gray-600 mb-1">目标时间</label>
+                    <label class="block text-xs font-bold text-gray-600 mb-1"
+                      >目标时间</label
+                    >
                     <input
                       v-model="w.data.targetDate"
                       type="datetime-local"
@@ -1984,7 +2284,9 @@ const onMouseUp = () => {
 
           <div v-if="activeTab === 'lucky-stun'" class="p-4 space-y-4">
             <div class="flex items-center gap-2 mb-4">
-              <h4 class="text-lg font-bold text-gray-800 border-l-4 border-blue-500 pl-3">
+              <h4
+                class="text-lg font-bold text-gray-800 border-l-4 border-blue-500 pl-3"
+              >
                 开放中心
               </h4>
             </div>
@@ -2015,7 +2317,9 @@ const onMouseUp = () => {
               </div>
               <div class="space-y-3">
                 <div>
-                  <label class="block text-xs font-bold text-gray-600 mb-2">天气源选择</label>
+                  <label class="block text-xs font-bold text-gray-600 mb-2"
+                    >天气源选择</label
+                  >
                   <div class="flex items-center gap-4 mb-3">
                     <label class="flex items-center gap-2 cursor-pointer">
                       <input
@@ -2047,8 +2351,13 @@ const onMouseUp = () => {
                   </div>
                 </div>
 
-                <div v-if="store.appConfig.weatherSource === 'amap'" class="animate-fade-in">
-                  <label class="block text-xs font-bold text-gray-600 mb-1">高德 API Key</label>
+                <div
+                  v-if="store.appConfig.weatherSource === 'amap'"
+                  class="animate-fade-in"
+                >
+                  <label class="block text-xs font-bold text-gray-600 mb-1"
+                    >高德 API Key</label
+                  >
                   <input
                     v-model="store.appConfig.amapKey"
                     class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-blue-500 outline-none"
@@ -2071,7 +2380,9 @@ const onMouseUp = () => {
                   class="animate-fade-in space-y-2"
                 >
                   <div>
-                    <label class="block text-xs font-bold text-gray-600 mb-1">Project ID</label>
+                    <label class="block text-xs font-bold text-gray-600 mb-1"
+                      >Project ID</label
+                    >
                     <input
                       v-model="store.appConfig.qweatherProjectId"
                       class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-blue-500 outline-none"
@@ -2079,7 +2390,9 @@ const onMouseUp = () => {
                     />
                   </div>
                   <div>
-                    <label class="block text-xs font-bold text-gray-600 mb-1">Key ID</label>
+                    <label class="block text-xs font-bold text-gray-600 mb-1"
+                      >Key ID</label
+                    >
                     <input
                       v-model="store.appConfig.qweatherKeyId"
                       class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-blue-500 outline-none"
@@ -2087,7 +2400,9 @@ const onMouseUp = () => {
                     />
                   </div>
                   <div>
-                    <label class="block text-xs font-bold text-gray-600 mb-1">Private Key</label>
+                    <label class="block text-xs font-bold text-gray-600 mb-1"
+                      >Private Key</label
+                    >
                     <textarea
                       v-model="store.appConfig.qweatherPrivateKey"
                       class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-blue-500 outline-none min-h-[80px]"
@@ -2110,13 +2425,19 @@ const onMouseUp = () => {
                       class="px-3 py-1.5 bg-blue-500 hover:bg-blue-600 text-white text-xs rounded transition-colors flex items-center gap-1"
                       :disabled="isTestingWeather"
                     >
-                      <span v-if="isTestingWeather" class="animate-spin">⏳</span>
+                      <span v-if="isTestingWeather" class="animate-spin"
+                        >⏳</span
+                      >
                       {{ isTestingWeather ? "测试中..." : "测试连接" }}
                     </button>
                     <span
                       v-if="testWeatherResult"
                       class="text-xs"
-                      :class="testWeatherResult.success ? 'text-green-600' : 'text-red-600'"
+                      :class="
+                        testWeatherResult.success
+                          ? 'text-green-600'
+                          : 'text-red-600'
+                      "
                     >
                       {{ testWeatherResult.message }}
                     </span>
@@ -2124,7 +2445,9 @@ const onMouseUp = () => {
                 </div>
 
                 <div>
-                  <label class="block text-xs font-bold text-gray-600 mb-1">自定义天气源 URL</label>
+                  <label class="block text-xs font-bold text-gray-600 mb-1"
+                    >自定义天气源 URL</label
+                  >
                   <input
                     v-model="store.appConfig.weatherApiUrl"
                     class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:border-blue-500 outline-none"
@@ -2132,7 +2455,10 @@ const onMouseUp = () => {
                   />
                   <p class="text-[10px] text-gray-500 mt-1">
                     若填写，将直接请求该地址获取天气数据。返回格式需包含：
-                    <code>{ data: { temp, text, city, humidity, today: { min, max } } }</code>
+                    <code
+                      >{ data: { temp, text, city, humidity, today: { min, max }
+                      } }</code
+                    >
                   </p>
                 </div>
               </div>
@@ -2141,13 +2467,19 @@ const onMouseUp = () => {
             <!-- Webhook Settings -->
             <div class="bg-blue-50 border border-blue-100 rounded-xl p-4">
               <div class="flex items-center justify-between mb-4">
-                <h4 class="text-lg font-bold text-gray-800">Webhook 设置 (内测中)</h4>
+                <h4 class="text-lg font-bold text-gray-800">
+                  Webhook 设置 (内测中)
+                </h4>
               </div>
 
               <div class="mb-6">
                 <h5 class="font-bold text-blue-800 mb-2">Webhook 地址</h5>
-                <div class="flex items-center gap-2 bg-white p-2 rounded border border-blue-200">
-                  <code class="text-xs text-gray-600 flex-1 break-all">{{ getWebhookUrl() }}</code>
+                <div
+                  class="flex items-center gap-2 bg-white p-2 rounded border border-blue-200"
+                >
+                  <code class="text-xs text-gray-600 flex-1 break-all">{{
+                    getWebhookUrl()
+                  }}</code>
                   <button
                     @click="copyWebhookUrl"
                     class="text-xs bg-blue-100 text-blue-600 px-2 py-1 rounded hover:bg-blue-200 font-bold"
@@ -2217,7 +2549,10 @@ const onMouseUp = () => {
             </div>
           </div>
 
-          <div v-if="activeTab === 'account'" class="min-h-full flex flex-col justify-center">
+          <div
+            v-if="activeTab === 'account'"
+            class="min-h-full flex flex-col justify-center"
+          >
             <div v-if="!store.isLogged" class="text-center">
               <h4 class="text-xl font-bold mb-6 text-gray-800">管理员登录</h4>
               <input
@@ -2235,8 +2570,12 @@ const onMouseUp = () => {
               </button>
             </div>
             <div v-else class="max-w-sm mx-auto w-full">
-              <div class="bg-blue-50 p-5 rounded-xl border border-blue-100 mb-6">
-                <h5 class="text-sm font-bold text-blue-800 mb-3">📦 备份与恢复</h5>
+              <div
+                class="bg-blue-50 p-5 rounded-xl border border-blue-100 mb-6"
+              >
+                <h5 class="text-sm font-bold text-blue-800 mb-3">
+                  📦 备份与恢复
+                </h5>
                 <div class="grid grid-cols-2 gap-3">
                   <button
                     @click="handleExport"
@@ -2275,11 +2614,15 @@ const onMouseUp = () => {
                 v-if="store.username === 'admin'"
                 class="bg-purple-50 p-5 rounded-xl border border-purple-200 mb-6"
               >
-                <h5 class="text-sm font-bold text-purple-800 mb-3">⚙️ 系统模式</h5>
+                <h5 class="text-sm font-bold text-purple-800 mb-3">
+                  ⚙️ 系统模式
+                </h5>
                 <div class="flex items-center justify-between">
                   <span class="text-sm text-gray-700"
                     >当前模式：{{
-                      store.systemConfig.authMode === "single" ? "单用户模式" : "多用户模式"
+                      store.systemConfig.authMode === "single"
+                        ? "单用户模式"
+                        : "多用户模式"
                     }}</span
                   >
                   <button
@@ -2292,7 +2635,9 @@ const onMouseUp = () => {
                     "
                   >
                     切换为{{
-                      store.systemConfig.authMode === "single" ? "多用户模式" : "单用户模式"
+                      store.systemConfig.authMode === "single"
+                        ? "多用户模式"
+                        : "单用户模式"
                     }}
                   </button>
                 </div>
@@ -2307,7 +2652,10 @@ const onMouseUp = () => {
                   单用户默认密码:admin 多用户模式用户名密码都默认：admin
                 </p>
 
-                <div v-if="store.systemConfig.authMode === 'single'" class="mt-4">
+                <div
+                  v-if="store.systemConfig.authMode === 'single'"
+                  class="mt-4"
+                >
                   <div class="flex gap-2 items-center mb-2">
                     <input
                       v-model="versionLabel"
@@ -2321,9 +2669,13 @@ const onMouseUp = () => {
                       保存为版本
                     </button>
                   </div>
-                  <div class="text-[10px] text-purple-600 mb-2">保存位置：data/config_versions</div>
+                  <div class="text-[10px] text-purple-600 mb-2">
+                    保存位置：data/config_versions
+                  </div>
                   <div class="max-h-40 overflow-y-auto space-y-1">
-                    <div v-if="loadingVersions" class="text-xs text-gray-500">加载中...</div>
+                    <div v-if="loadingVersions" class="text-xs text-gray-500">
+                      加载中...
+                    </div>
                     <div
                       v-for="v in versions"
                       :key="v.id"
@@ -2356,9 +2708,15 @@ const onMouseUp = () => {
                   </div>
                 </div>
               </div>
-              <div class="bg-gray-50 p-5 rounded-xl border border-gray-200 mb-6">
-                <h5 class="text-sm font-bold text-gray-700 mb-1">🔑 修改密码</h5>
-                <p class="text-xs text-gray-500 mb-2">点击修改后请输入原来密码</p>
+              <div
+                class="bg-gray-50 p-5 rounded-xl border border-gray-200 mb-6"
+              >
+                <h5 class="text-sm font-bold text-gray-700 mb-1">
+                  🔑 修改密码
+                </h5>
+                <p class="text-xs text-gray-500 mb-2">
+                  点击修改后请输入原来密码
+                </p>
                 <div class="flex gap-2">
                   <div class="relative flex-1">
                     <input
@@ -2428,10 +2786,15 @@ const onMouseUp = () => {
 
               <!-- Admin User Management UI -->
               <div
-                v-if="store.username === 'admin' && store.systemConfig.authMode === 'multi'"
+                v-if="
+                  store.username === 'admin' &&
+                  store.systemConfig.authMode === 'multi'
+                "
                 class="mt-6 bg-blue-50 p-5 rounded-xl border border-blue-200"
               >
-                <h5 class="text-sm font-bold text-blue-800 mb-3">👥 用户管理 (Admin)</h5>
+                <h5 class="text-sm font-bold text-blue-800 mb-3">
+                  👥 用户管理 (Admin)
+                </h5>
 
                 <!-- Add User -->
                 <div class="flex flex-col gap-2 mb-4">
@@ -2465,7 +2828,9 @@ const onMouseUp = () => {
                   >
                     <span class="text-sm text-gray-700 font-medium">
                       {{ u }}
-                      <span v-if="u === 'admin'" class="text-xs text-blue-500">(管理员)</span>
+                      <span v-if="u === 'admin'" class="text-xs text-blue-500"
+                        >(管理员)</span
+                      >
                     </span>
                     <button
                       v-if="u !== 'admin'"
@@ -2476,27 +2841,6 @@ const onMouseUp = () => {
                     </button>
                   </div>
                 </div>
-
-                <!-- License Management -->
-                <div class="mt-4 pt-4 border-t border-blue-200">
-                  <h6 class="text-xs font-bold text-blue-800 mb-2">🔑 授权密钥 (License Key)</h6>
-                  <div class="flex gap-2">
-                    <input
-                      v-model="licenseKey"
-                      placeholder="输入密钥解除限制..."
-                      class="flex-1 px-3 py-2 rounded-lg border border-blue-300 text-sm"
-                    />
-                    <button
-                      @click="handleUploadLicense"
-                      class="bg-green-600 text-white px-3 py-2 rounded-lg text-sm font-bold hover:bg-green-700 whitespace-nowrap"
-                    >
-                      导入
-                    </button>
-                  </div>
-                  <p class="text-[10px] text-blue-600 mt-1">
-                    导入有效密钥可解除5个用户的注册限制。
-                  </p>
-                </div>
               </div>
             </div>
           </div>
@@ -2505,9 +2849,13 @@ const onMouseUp = () => {
             class="min-h-full flex flex-col items-center justify-center"
           >
             <div class="max-w-md w-full text-center space-y-5">
-              <h4 class="text-2xl font-bold text-gray-800 mb-2">关于 FlatNas</h4>
+              <h4 class="text-2xl font-bold text-gray-800 mb-2">
+                关于 FlatNas
+              </h4>
               <div class="flex items-center justify-center gap-2">
-                <span class="text-xs text-gray-400 font-mono">v{{ store.currentVersion }}</span>
+                <span class="text-xs text-gray-400 font-mono"
+                  >v{{ store.currentVersion }}</span
+                >
                 <span
                   v-if="store.hasUpdate && store.isLogged"
                   class="w-2 h-2 bg-red-500 rounded-full cursor-pointer"
@@ -2515,15 +2863,14 @@ const onMouseUp = () => {
                   @click="store.checkUpdate"
                 ></span>
               </div>
-              <div class="text-xs text-gray-500">QQ群:613835409</div>
               <div class="text-xs text-gray-500">
-                官网：
+                飞牛知识馆：
                 <a
-                  href="https://flatnas.top/"
+                  href="http://qdnas.icu/"
                   target="_blank"
                   class="text-blue-500 hover:underline"
                 >
-                  https://flatnas.top/
+                  http://qdnas.icu/
                 </a>
               </div>
               <div class="text-xs text-gray-500">
@@ -2537,50 +2884,23 @@ const onMouseUp = () => {
                 </a>
               </div>
               <div class="text-xs text-gray-500">
-                飞牛知识馆：
-                <a href="http://qdnas.icu/" target="_blank" class="text-blue-500 hover:underline">
-                  http://qdnas.icu/
+                图标库备用一：
+                <a
+                  href="https://www.iconfinder.com/"
+                  target="_blank"
+                  class="text-blue-500 hover:underline"
+                >
+                  https://www.iconfinder.com/
                 </a>
               </div>
-              <div class="flex items-center justify-center gap-6">
+              <div class="text-xs text-gray-500">
+                图标库备用二：
                 <a
-                  href="https://github.com/Garry-QD/FlatNas"
+                  href="https://www.flaticon.com/"
                   target="_blank"
-                  class="hover:opacity-80 transition-opacity"
-                  title="GitHub"
+                  class="text-blue-500 hover:underline"
                 >
-                  <img src="/icons/github.svg" alt="GitHub" class="w-6 h-6" />
-                </a>
-                <a
-                  href="https://gitee.com/gjx0808/FlatNas"
-                  target="_blank"
-                  class="text-[#C71D23] hover:opacity-80 transition-opacity"
-                  title="Gitee"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    class="w-6 h-6"
-                  >
-                    <path
-                      fill-rule="evenodd"
-                      clip-rule="evenodd"
-                      d="M11.984 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.811 17.914l-.943-.896c-.342-.325-.92-.332-1.19-.026l-2.72 3.067a.772.772 0 0 1-1.05.09l-6.55-5.314a.775.775 0 0 1 .1-1.267l6.894-4.003a.775.775 0 0 1 1.03.22l2.214 3.285a.775.775 0 0 0 1.19.12l1.024-.967a.775.775 0 0 0 .08-1.02l-3.65-5.504a.775.775 0 0 0-1.17-.14l-8.78 7.32a.775.775 0 0 0-.15 1.08l7.87 6.38a.775.775 0 0 0 1.05-.09l3.58-4.034a.775.775 0 0 0 .02-1.08z"
-                    />
-                  </svg>
-                </a>
-                <a
-                  href="https://hub.docker.com/r/qdnas/flatnas"
-                  target="_blank"
-                  class="hover:opacity-80 transition-opacity"
-                  title="Docker"
-                >
-                  <img
-                    src="/icons/Docker+Docker+docker.com.png"
-                    alt="Docker"
-                    class="w-6 h-6 object-contain scale-110"
-                  />
+                  https://www.flaticon.com/
                 </a>
               </div>
             </div>
@@ -2604,7 +2924,9 @@ const onMouseUp = () => {
       class="bg-white rounded-xl shadow-xl p-6 w-96 border border-gray-100 transform scale-100 animate-fade-in"
     >
       <div class="flex items-center gap-3 mb-4">
-        <div class="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center text-2xl">
+        <div
+          class="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center text-2xl"
+        >
           ⚠️
         </div>
         <h3 class="text-lg font-bold text-gray-800">切换模式警告</h3>
@@ -2644,7 +2966,9 @@ const onMouseUp = () => {
       class="bg-white rounded-xl shadow-xl p-6 w-80 border border-gray-100 transform scale-100 animate-fade-in"
     >
       <h3 class="text-lg font-bold text-gray-800 mb-2">确认删除</h3>
-      <p class="text-sm text-gray-500 mb-6">确定要删除这个万能窗口吗？此操作无法撤销。</p>
+      <p class="text-sm text-gray-500 mb-6">
+        确定要删除这个万能窗口吗？此操作无法撤销。
+      </p>
       <div class="flex gap-3">
         <button
           @click="showDeleteWidgetConfirm = false"

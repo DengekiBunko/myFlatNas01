@@ -43,7 +43,9 @@ const MB = 1024 * 1024;
 const dockerInfo = ref<DockerInfo | null>(null);
 const unhealthyCount = computed(
   () =>
-    containers.value.filter((c) => c.Status && c.Status.toLowerCase().includes("unhealthy")).length,
+    containers.value.filter(
+      (c) => c.Status && c.Status.toLowerCase().includes("unhealthy"),
+    ).length,
 );
 
 const MOCK_CONTAINERS: DockerContainer[] = [
@@ -181,7 +183,9 @@ const errorCount = ref(0);
 const fetchContainers = async () => {
   if (useMock.value) {
     if (!containers.value.length) {
-      containers.value = JSON.parse(JSON.stringify(MOCK_CONTAINERS)) as DockerContainer[];
+      containers.value = JSON.parse(
+        JSON.stringify(MOCK_CONTAINERS),
+      ) as DockerContainer[];
       containers.value.forEach((c) => {
         if (c.State === "running") c.mockStartAt = Date.now();
       });
@@ -192,16 +196,23 @@ const fetchContainers = async () => {
           const baseMem = c.stats?.memUsage ?? 50 * MB;
           const memUsage = Math.max(
             20 * MB,
-            Math.min(memLimit * 0.8, Math.round(baseMem * (1 + (Math.random() - 0.5) * 0.1))),
+            Math.min(
+              memLimit * 0.8,
+              Math.round(baseMem * (1 + (Math.random() - 0.5) * 0.1)),
+            ),
           );
           const cpuBase = c.stats?.cpuPercent ?? 0.5;
           const cpuPercent = Math.max(
             0,
-            Math.min(100, +(cpuBase * (1 + (Math.random() - 0.5) * 0.2)).toFixed(1)),
+            Math.min(
+              100,
+              +(cpuBase * (1 + (Math.random() - 0.5) * 0.2)).toFixed(1),
+            ),
           );
           const memPercent = +((memUsage / memLimit) * 100).toFixed(1);
           c.stats = { cpuPercent, memUsage, memLimit, memPercent };
-          if (c.mockStartAt) c.Status = `Up ${formatDuration(Date.now() - c.mockStartAt)}`;
+          if (c.mockStartAt)
+            c.Status = `Up ${formatDuration(Date.now() - c.mockStartAt)}`;
         }
         return c;
       });
@@ -266,7 +277,8 @@ const fetchDockerInfo = async (silent = true) => {
         );
       }
     } else {
-      if (!silent) alert(`❌ 连接失败: ${data.error}\nSocket: ${data.socketPath}`);
+      if (!silent)
+        alert(`❌ 连接失败: ${data.error}\nSocket: ${data.socketPath}`);
     }
   } catch (e: unknown) {
     if (!silent) {
@@ -325,8 +337,12 @@ const getContainerPublicUrl = (c: DockerContainer): string => {
 
   const map =
     (props.widget?.data &&
-    typeof (props.widget.data as Record<string, unknown>).publicHosts === "object"
-      ? ((props.widget!.data as Record<string, unknown>).publicHosts as Record<string, string>)
+    typeof (props.widget.data as Record<string, unknown>).publicHosts ===
+      "object"
+      ? ((props.widget!.data as Record<string, unknown>).publicHosts as Record<
+          string,
+          string
+        >)
       : {}) || {};
   const mapped = map[c.Id]?.trim() || "";
   const globalPublic =
@@ -381,7 +397,9 @@ const addToHome = (c: DockerContainer) => {
   let publicUrl = getContainerPublicUrl(c);
 
   if (!lanUrl && !publicUrl) {
-    const port = prompt("未检测到端口映射（可能是 Host 网络模式），请手动输入端口号 (例如 8080):");
+    const port = prompt(
+      "未检测到端口映射（可能是 Host 网络模式），请手动输入端口号 (例如 8080):",
+    );
     if (!port) return;
 
     const lanHost =
@@ -426,8 +444,12 @@ const publicHostTemp = ref("");
 const promptPublicHost = (c: DockerContainer) => {
   const map =
     (props.widget?.data &&
-    typeof (props.widget.data as Record<string, unknown>).publicHosts === "object"
-      ? ((props.widget!.data as Record<string, unknown>).publicHosts as Record<string, string>)
+    typeof (props.widget.data as Record<string, unknown>).publicHosts ===
+      "object"
+      ? ((props.widget!.data as Record<string, unknown>).publicHosts as Record<
+          string,
+          string
+        >)
       : {}) || {};
   publicHostTemp.value = map[c.Id] || "";
   editingPublicId.value = c.Id;
@@ -438,7 +460,10 @@ const savePublicHost = (c: DockerContainer) => {
   if (!w.data) w.data = {};
   const map =
     typeof (w.data as Record<string, unknown>).publicHosts === "object"
-      ? ((w.data as Record<string, unknown>).publicHosts as Record<string, string>)
+      ? ((w.data as Record<string, unknown>).publicHosts as Record<
+          string,
+          string
+        >)
       : {};
   map[c.Id] = publicHostTemp.value.trim();
   (w.data as Record<string, unknown>).publicHosts = map;
@@ -465,7 +490,10 @@ const getStatusColor = (state: string) => {
         : 'bg-white/80 dark:bg-gray-800/80 backdrop-blur-md rounded-2xl p-4 relative',
     ]"
   >
-    <div v-if="!props.compact" class="flex items-center justify-between mb-1 shrink-0">
+    <div
+      v-if="!props.compact"
+      class="flex items-center justify-between mb-1 shrink-0"
+    >
       <div class="flex items-center gap-2">
         <span class="text-xl">🐳</span>
         <span class="font-bold text-gray-700 dark:text-gray-200">Docker</span>
@@ -479,7 +507,8 @@ const getStatusColor = (state: string) => {
           测试
         </button>
         <div class="text-xs text-gray-500" v-if="containers.length">
-          {{ containers.filter((c) => c.State === "running").length }} / {{ containers.length }}
+          {{ containers.filter((c) => c.State === "running").length }} /
+          {{ containers.length }}
         </div>
       </div>
     </div>
@@ -499,7 +528,9 @@ const getStatusColor = (state: string) => {
 
     <div v-else class="flex flex-col h-full overflow-hidden">
       <!-- 容器列表 (滚动区域) -->
-      <div class="flex-1 overflow-y-auto space-y-1 pr-1 custom-scrollbar min-h-0">
+      <div
+        class="flex-1 overflow-y-auto space-y-1 pr-1 custom-scrollbar min-h-0"
+      >
         <div
           class="flex items-center justify-between border-b border-gray-100 dark:border-gray-700 pb-1 mb-1"
         >
@@ -527,7 +558,10 @@ const getStatusColor = (state: string) => {
               {{ unhealthyCount }}
             </span>
           </div>
-          <div v-if="dockerInfo" class="flex gap-2 text-[10px] text-gray-400 items-center ml-1">
+          <div
+            v-if="dockerInfo"
+            class="flex gap-2 text-[10px] text-gray-400 items-center ml-1"
+          >
             <span title="Images">IMG:{{ dockerInfo.Images }}</span>
           </div>
         </div>
@@ -538,7 +572,12 @@ const getStatusColor = (state: string) => {
         >
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2 overflow-hidden flex-1">
-              <div :class="['w-2 h-2 rounded-full shrink-0', getStatusColor(c.State)]"></div>
+              <div
+                :class="[
+                  'w-2 h-2 rounded-full shrink-0',
+                  getStatusColor(c.State),
+                ]"
+              ></div>
               <div class="flex flex-col overflow-hidden min-w-0">
                 <span
                   class="font-medium text-sm truncate text-gray-700 dark:text-gray-200"
@@ -546,7 +585,10 @@ const getStatusColor = (state: string) => {
                 >
                   {{ (c.Names?.[0] || "").replace(/^\//, "") }}
                 </span>
-                <span class="text-[10px] text-gray-400 truncate block" :title="c.Image">
+                <span
+                  class="text-[10px] text-gray-400 truncate block"
+                  :title="c.Image"
+                >
                   {{ c.Image }}
                 </span>
               </div>
@@ -557,7 +599,10 @@ const getStatusColor = (state: string) => {
               >
                 添加外网地址
               </button>
-              <div v-if="editingPublicId === c.Id" class="flex items-center gap-1 ml-2 shrink-0">
+              <div
+                v-if="editingPublicId === c.Id"
+                class="flex items-center gap-1 ml-2 shrink-0"
+              >
                 <input
                   v-model="publicHostTemp"
                   type="text"
@@ -584,7 +629,10 @@ const getStatusColor = (state: string) => {
               <span class="text-[10px] text-gray-400">{{ c.Status }}</span>
               <div class="flex gap-1 mt-0.5" v-if="c.Ports && c.Ports.length">
                 <span
-                  v-for="(p, i) in c.Ports.filter((p) => p.PublicPort).slice(0, 1)"
+                  v-for="(p, i) in c.Ports.filter((p) => p.PublicPort).slice(
+                    0,
+                    1,
+                  )"
                   :key="i"
                   class="text-[9px] bg-blue-50 text-blue-500 px-1 rounded border border-blue-100"
                 >
@@ -601,20 +649,30 @@ const getStatusColor = (state: string) => {
 
           <div class="grid grid-cols-2 gap-2 mt-1">
             <div class="flex flex-col gap-1">
-              <div class="flex justify-between text-[10px] text-gray-500 items-end">
+              <div
+                class="flex justify-between text-[10px] text-gray-500 items-end"
+              >
                 <span>CPU</span>
-                <span v-if="c.stats" class="font-mono">{{ c.stats.cpuPercent.toFixed(1) }}%</span>
+                <span v-if="c.stats" class="font-mono"
+                  >{{ c.stats.cpuPercent.toFixed(1) }}%</span
+                >
                 <span v-else class="text-gray-300">--</span>
               </div>
               <div class="h-1.5 bg-gray-100 rounded-full overflow-hidden">
                 <div
                   class="h-full bg-blue-500 rounded-full transition-all duration-500"
-                  :style="{ width: c.stats ? Math.min(c.stats.cpuPercent, 100) + '%' : '0%' }"
+                  :style="{
+                    width: c.stats
+                      ? Math.min(c.stats.cpuPercent, 100) + '%'
+                      : '0%',
+                  }"
                 ></div>
               </div>
             </div>
             <div class="flex flex-col gap-1">
-              <div class="flex justify-between text-[10px] text-gray-500 items-end">
+              <div
+                class="flex justify-between text-[10px] text-gray-500 items-end"
+              >
                 <span>MEM</span>
                 <span v-if="c.stats" class="font-mono"
                   >{{ (c.stats.memUsage / 1024 / 1024).toFixed(0) }}MB</span
@@ -624,7 +682,11 @@ const getStatusColor = (state: string) => {
               <div class="h-1.5 bg-gray-100 rounded-full overflow-hidden">
                 <div
                   class="h-full bg-purple-500 rounded-full transition-all duration-500"
-                  :style="{ width: c.stats ? Math.min(c.stats.memPercent, 100) + '%' : '0%' }"
+                  :style="{
+                    width: c.stats
+                      ? Math.min(c.stats.memPercent, 100) + '%'
+                      : '0%',
+                  }"
                 ></div>
               </div>
             </div>
@@ -635,7 +697,9 @@ const getStatusColor = (state: string) => {
           >
             <div class="flex items-center gap-2 mr-auto whitespace-nowrap">
               <button
-                v-if="c.State === 'running' && c.Ports.some((p) => p.PublicPort)"
+                v-if="
+                  c.State === 'running' && c.Ports.some((p) => p.PublicPort)
+                "
                 @click="openContainerUrl(c)"
                 class="px-2 py-1 hover:bg-gray-100 text-gray-600 rounded transition-colors text-xs flex items-center gap-1 whitespace-nowrap"
                 title="内网打开"
@@ -655,7 +719,9 @@ const getStatusColor = (state: string) => {
                 <span>内网打开</span>
               </button>
               <button
-                v-if="c.State === 'running' && c.Ports.some((p) => p.PublicPort)"
+                v-if="
+                  c.State === 'running' && c.Ports.some((p) => p.PublicPort)
+                "
                 @click="openContainerPublicUrl(c)"
                 class="px-2 py-1 hover:bg-gray-100 text-gray-600 rounded transition-colors text-xs flex items-center gap-1 whitespace-nowrap"
                 title="外网打开"

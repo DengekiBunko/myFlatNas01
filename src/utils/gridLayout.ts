@@ -8,7 +8,10 @@ export interface GridLayoutItem extends WidgetConfig {
   h: number;
 }
 
-export function generateLayout(widgets: WidgetConfig[], colNum: number): GridLayoutItem[] {
+export function generateLayout(
+  widgets: WidgetConfig[],
+  colNum: number,
+): GridLayoutItem[] {
   const layout: GridLayoutItem[] = [];
   const matrix: boolean[][] = []; // true if occupied
 

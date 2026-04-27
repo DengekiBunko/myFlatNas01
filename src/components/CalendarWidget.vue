@@ -48,9 +48,14 @@ onUnmounted(() => {
 // Day View Data
 const dayNum = computed(() => now.value.getDate());
 const weekDay = computed(
-  () => ["周日", "周一", "周二", "周三", "周四", "周五", "周六"][now.value.getDay()],
+  () =>
+    ["周日", "周一", "周二", "周三", "周四", "周五", "周六"][
+      now.value.getDay()
+    ],
 );
-const yearMonth = computed(() => `${now.value.getFullYear()}.${now.value.getMonth() + 1}`);
+const yearMonth = computed(
+  () => `${now.value.getFullYear()}.${now.value.getMonth() + 1}`,
+);
 
 const lunarDate = computed(() => {
   const d = Lunar.fromDate(now.value);
@@ -91,7 +96,13 @@ const calendarDays = computed(() => {
   // Padding for start of week (Sunday start)
   const startPadding = firstDay.getDay();
   for (let i = 0; i < startPadding; i++) {
-    days.push({ day: "", current: false, today: false, lunar: "", labelOnly: false });
+    days.push({
+      day: "",
+      current: false,
+      today: false,
+      lunar: "",
+      labelOnly: false,
+    });
   }
 
   // Days of month
@@ -106,7 +117,8 @@ const calendarDays = computed(() => {
     const jieqi = lunar.getJieQi();
 
     let label = "";
-    let origin: "none" | "jieqi" | "solarFest" | "lunarFest" | "holiday" = "none";
+    let origin: "none" | "jieqi" | "solarFest" | "lunarFest" | "holiday" =
+      "none";
 
     const solar = Solar.fromDate(date);
     const sFest = solar.getFestivals();
@@ -155,7 +167,11 @@ const calendarDays = computed(() => {
     }
 
     // Remove trailing '节' when the origin is a festival/holiday label
-    if (origin === "solarFest" || origin === "lunarFest" || origin === "holiday") {
+    if (
+      origin === "solarFest" ||
+      origin === "lunarFest" ||
+      origin === "holiday"
+    ) {
       label = label.replace(/节$/, "");
     }
 
@@ -258,10 +274,14 @@ const isHovered = ref(false);
         </div>
       </div>
       <div class="flex-1 h-full flex flex-col justify-center px-3 z-10 min-w-0">
-        <div class="text-[10px] md:text-xs opacity-60 tracking-widest uppercase mb-0.5">
+        <div
+          class="text-[10px] md:text-xs opacity-60 tracking-widest uppercase mb-0.5"
+        >
           {{ yearMonth }}
         </div>
-        <div class="text-lg md:text-2xl font-bold opacity-90 leading-tight truncate">
+        <div
+          class="text-lg md:text-2xl font-bold opacity-90 leading-tight truncate"
+        >
           {{ lunarDate }}
         </div>
         <div class="flex items-center gap-2 mt-1">
@@ -270,7 +290,9 @@ const isHovered = ref(false);
           >
             {{ weekDay }}
           </span>
-          <span class="text-[10px] md:text-xs opacity-60 truncate">{{ lunarYear }}</span>
+          <span class="text-[10px] md:text-xs opacity-60 truncate">{{
+            lunarYear
+          }}</span>
         </div>
       </div>
     </div>
@@ -294,7 +316,10 @@ const isHovered = ref(false);
             />
           </svg>
         </button>
-        <span class="text-sm font-bold cursor-pointer select-none" @click="goToday">
+        <span
+          class="text-sm font-bold cursor-pointer select-none"
+          @click="goToday"
+        >
           {{ currentMonth.getFullYear() }}.{{ currentMonth.getMonth() + 1 }}
         </span>
         <button
@@ -337,7 +362,9 @@ const isHovered = ref(false);
             'cursor-pointer': d.current,
           }"
         >
-          <div class="flex flex-col items-center justify-center leading-none h-full py-1">
+          <div
+            class="flex flex-col items-center justify-center leading-none h-full py-1"
+          >
             <span v-if="d.day" class="text-base font-bold">{{
               d.today ? "[" + d.day + "]" : d.day
             }}</span>
@@ -345,7 +372,9 @@ const isHovered = ref(false);
               v-if="
                 widget.data?.style === 'month-lunar' ||
                 (widget.data?.style === 'month-memorial' &&
-                  (d.origin === 'holiday' || d.origin === 'solarFest' || d.origin === 'lunarFest'))
+                  (d.origin === 'holiday' ||
+                    d.origin === 'solarFest' ||
+                    d.origin === 'lunarFest'))
               "
               class="text-[10px] md:text-[11px] opacity-80 mt-0.5"
               :class="{ 'scale-90': d.lunar.length > 3 }"

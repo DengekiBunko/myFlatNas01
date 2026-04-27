@@ -32,13 +32,17 @@ const close = () => emit("update:show", false);
 
 const confirm = async () => {
   try {
-    const success = await store.login(store.username || "admin", password.value);
+    const success = await store.login(
+      store.username || "admin",
+      password.value,
+    );
     if (success) {
       props.onSuccess();
       close();
     }
   } catch (e: unknown) {
-    errorMsg.value = (e instanceof Error ? e.message : null) || "密码错误，请重试";
+    errorMsg.value =
+      (e instanceof Error ? e.message : null) || "密码错误，请重试";
     password.value = "";
     inputRef.value?.focus();
   }
@@ -53,9 +57,16 @@ const confirm = async () => {
     <div
       class="bg-white rounded-xl shadow-2xl w-full max-w-sm overflow-hidden transform transition-all scale-100 border border-gray-100"
     >
-      <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
-        <h3 class="font-bold text-gray-800">{{ title || "请输入密码确认操作" }}</h3>
-        <button @click="close" class="text-gray-400 hover:text-gray-600 leading-none text-xl">
+      <div
+        class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50"
+      >
+        <h3 class="font-bold text-gray-800">
+          {{ title || "请输入密码确认操作" }}
+        </h3>
+        <button
+          @click="close"
+          class="text-gray-400 hover:text-gray-600 leading-none text-xl"
+        >
           &times;
         </button>
       </div>
@@ -70,7 +81,9 @@ const confirm = async () => {
             class="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none transition-all text-center text-lg tracking-widest"
             @keyup.enter="confirm"
           />
-          <p v-if="errorMsg" class="text-red-500 text-xs mt-2 text-center">{{ errorMsg }}</p>
+          <p v-if="errorMsg" class="text-red-500 text-xs mt-2 text-center">
+            {{ errorMsg }}
+          </p>
         </div>
 
         <div class="flex gap-3">

@@ -32,7 +32,9 @@ const handleConfirm = () => {
   closeConfirmModal();
 };
 
-const pcListEndpoint = computed(() => store.appConfig.wallpaperApiPcList || "/api/backgrounds");
+const pcListEndpoint = computed(
+  () => store.appConfig.wallpaperApiPcList || "/api/backgrounds",
+);
 const mobileListEndpoint = computed(
   () => store.appConfig.wallpaperApiMobileList || "/api/mobile_backgrounds",
 );
@@ -145,9 +147,14 @@ const setWallpaper = (name: string, type: "pc" | "mobile") => {
 
 const draggableList = computed({
   get() {
-    const list = activeTab.value === "pc" ? [...wallpapers.value] : [...mobileWallpapers.value];
+    const list =
+      activeTab.value === "pc"
+        ? [...wallpapers.value]
+        : [...mobileWallpapers.value];
     const currentBg =
-      activeTab.value === "pc" ? store.appConfig.background : store.appConfig.mobileBackground;
+      activeTab.value === "pc"
+        ? store.appConfig.background
+        : store.appConfig.mobileBackground;
 
     const type: "pc" | "mobile" = activeTab.value === "pc" ? "pc" : "mobile";
     const index = list.findIndex((name) => getUrl(name, type) === currentBg);
@@ -170,7 +177,9 @@ const draggableList = computed({
     if (first) {
       const type: "pc" | "mobile" = activeTab.value === "pc" ? "pc" : "mobile";
       const currentBg =
-        type === "pc" ? store.appConfig.background : store.appConfig.mobileBackground;
+        type === "pc"
+          ? store.appConfig.background
+          : store.appConfig.mobileBackground;
       const firstUrl = getUrl(first, type);
 
       if (firstUrl !== currentBg) {
@@ -193,10 +202,13 @@ const handleUpload = (event: Event) => {
   pendingFiles.value = Array.from(input.files);
 
   // Check file size
-  const hasLargeFile = pendingFiles.value.some((f) => f.size > 10 * 1024 * 1024);
+  const hasLargeFile = pendingFiles.value.some(
+    (f) => f.size > 10 * 1024 * 1024,
+  );
 
   if (hasLargeFile) {
-    confirmMessage.value = "检测到文件超过 10MB，可能导致内存占用过高，是否继续上传？";
+    confirmMessage.value =
+      "检测到文件超过 10MB，可能导致内存占用过高，是否继续上传？";
     confirmAction.value = executeUpload;
     showConfirmModal.value = true;
   } else {
@@ -220,7 +232,8 @@ const executeUpload = async () => {
   const endpoint =
     activeTab.value === "pc"
       ? store.appConfig.wallpaperApiPcUpload || "/api/backgrounds/upload"
-      : store.appConfig.wallpaperApiMobileUpload || "/api/mobile_backgrounds/upload";
+      : store.appConfig.wallpaperApiMobileUpload ||
+        "/api/mobile_backgrounds/upload";
 
   try {
     const token = localStorage.getItem("flat-nas-token");
@@ -260,7 +273,10 @@ const handleDelete = (name: string, type: "pc" | "mobile") => {
 const executeDelete = async (name: string, type: "pc" | "mobile") => {
   // Check if active wallpaper is being deleted
   const url = getUrl(name, type);
-  const currentBg = type === "pc" ? store.appConfig.background : store.appConfig.mobileBackground;
+  const currentBg =
+    type === "pc"
+      ? store.appConfig.background
+      : store.appConfig.mobileBackground;
 
   if (url === currentBg) {
     // Reset to default
@@ -272,7 +288,8 @@ const executeDelete = async (name: string, type: "pc" | "mobile") => {
   const base =
     type === "pc"
       ? store.appConfig.wallpaperApiPcDeleteBase || "/api/backgrounds"
-      : store.appConfig.wallpaperApiMobileDeleteBase || "/api/mobile_backgrounds";
+      : store.appConfig.wallpaperApiMobileDeleteBase ||
+        "/api/mobile_backgrounds";
   const trimmed = base.endsWith("/") ? base.slice(0, -1) : base;
   const endpoint = `${trimmed}/${encodeURIComponent(name)}`;
 
@@ -290,7 +307,9 @@ const executeDelete = async (name: string, type: "pc" | "mobile") => {
       if (type === "pc") {
         wallpapers.value = wallpapers.value.filter((w) => w !== name);
       } else {
-        mobileWallpapers.value = mobileWallpapers.value.filter((w) => w !== name);
+        mobileWallpapers.value = mobileWallpapers.value.filter(
+          (w) => w !== name,
+        );
       }
     } else {
       alert("删除失败");
@@ -303,7 +322,9 @@ const executeDelete = async (name: string, type: "pc" | "mobile") => {
 // Rotation Logic Helpers
 const currentRotationEnabled = computed({
   get: () =>
-    activeTab.value === "pc" ? store.appConfig.pcRotation : store.appConfig.mobileRotation,
+    activeTab.value === "pc"
+      ? store.appConfig.pcRotation
+      : store.appConfig.mobileRotation,
   set: (val) => {
     if (activeTab.value === "pc") store.appConfig.pcRotation = val;
     else store.appConfig.mobileRotation = val;
@@ -337,7 +358,8 @@ const toggleRotation = () => {
 };
 
 const togglePlayMode = () => {
-  currentRotationMode.value = currentRotationMode.value === "random" ? "sequential" : "random";
+  currentRotationMode.value =
+    currentRotationMode.value === "random" ? "sequential" : "random";
 };
 
 const customApiUrl = ref("");
@@ -404,9 +426,10 @@ onMounted(() => {
                 "
               >
                 PC 壁纸
-                <span class="px-1.5 py-0.5 rounded-full bg-gray-200 text-gray-600 text-[10px]">{{
-                  wallpapers.length
-                }}</span>
+                <span
+                  class="px-1.5 py-0.5 rounded-full bg-gray-200 text-gray-600 text-[10px]"
+                  >{{ wallpapers.length }}</span
+                >
               </button>
               <button
                 @click="activeTab = 'mobile'"
@@ -418,9 +441,10 @@ onMounted(() => {
                 "
               >
                 手机壁纸
-                <span class="px-1.5 py-0.5 rounded-full bg-gray-200 text-gray-600 text-[10px]">{{
-                  mobileWallpapers.length
-                }}</span>
+                <span
+                  class="px-1.5 py-0.5 rounded-full bg-gray-200 text-gray-600 text-[10px]"
+                  >{{ mobileWallpapers.length }}</span
+                >
               </button>
               <button
                 @click="activeTab = 'api'"
@@ -449,7 +473,9 @@ onMounted(() => {
           class="px-4 py-3 md:px-6 bg-white border-b border-gray-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-3 md:gap-0"
         >
           <div class="text-xs text-gray-400 hidden md:block">请拖动选择</div>
-          <div class="flex flex-wrap gap-2 md:gap-3 items-center w-full md:w-auto">
+          <div
+            class="flex flex-wrap gap-2 md:gap-3 items-center w-full md:w-auto"
+          >
             <!-- Rotation Controls -->
             <div
               class="flex items-center gap-2 mr-2 bg-gray-50 p-1 rounded-lg border border-gray-100"
@@ -462,9 +488,15 @@ onMounted(() => {
                     ? 'text-purple-600 bg-purple-50'
                     : 'text-blue-600 bg-blue-50'
                 "
-                :title="currentRotationMode === 'random' ? '当前：随机播放' : '当前：顺序播放'"
+                :title="
+                  currentRotationMode === 'random'
+                    ? '当前：随机播放'
+                    : '当前：顺序播放'
+                "
               >
-                <span>{{ currentRotationMode === "random" ? "随机" : "顺播" }}</span>
+                <span>{{
+                  currentRotationMode === "random" ? "随机" : "顺播"
+                }}</span>
               </button>
               <div class="h-4 w-px bg-gray-300"></div>
               <div class="flex items-center gap-1 px-1">
@@ -477,7 +509,9 @@ onMounted(() => {
                       : 'text-gray-600 hover:bg-white'
                   "
                 >
-                  <span>{{ currentRotationEnabled ? "轮播中" : "点击轮播" }}</span>
+                  <span>{{
+                    currentRotationEnabled ? "轮播中" : "点击轮播"
+                  }}</span>
                 </button>
                 <input
                   v-if="!currentRotationEnabled"
@@ -487,14 +521,20 @@ onMounted(() => {
                   class="w-10 text-xs border border-gray-200 rounded px-1 py-0.5 text-center outline-none focus:border-blue-500"
                   title="轮播间隔(分钟)"
                 />
-                <span v-if="!currentRotationEnabled" class="text-[10px] text-gray-400">分</span>
+                <span
+                  v-if="!currentRotationEnabled"
+                  class="text-[10px] text-gray-400"
+                  >分</span
+                >
               </div>
             </div>
 
             <!-- Fixed Background Button -->
             <button
               v-if="!currentRotationEnabled"
-              @click="store.appConfig.fixedWallpaper = !store.appConfig.fixedWallpaper"
+              @click="
+                store.appConfig.fixedWallpaper = !store.appConfig.fixedWallpaper
+              "
               class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 shadow-sm"
               :class="
                 store.appConfig.fixedWallpaper
@@ -503,7 +543,9 @@ onMounted(() => {
               "
               title="固定当前壁纸，不参与轮播"
             >
-              <span>{{ store.appConfig.fixedWallpaper ? "已固定" : "固定" }}</span>
+              <span>{{
+                store.appConfig.fixedWallpaper ? "已固定" : "固定"
+              }}</span>
             </button>
 
             <div
@@ -571,7 +613,8 @@ onMounted(() => {
             <button
               v-if="activeTab === 'mobile'"
               @click="
-                store.appConfig.enableMobileWallpaper = !store.appConfig.enableMobileWallpaper
+                store.appConfig.enableMobileWallpaper =
+                  !store.appConfig.enableMobileWallpaper
               "
               class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 shadow-sm"
               :class="
@@ -582,7 +625,9 @@ onMounted(() => {
               title="开启后，手机端将优先使用手机壁纸；关闭后，手机端将使用 PC 端壁纸"
             >
               <span>{{
-                store.appConfig.enableMobileWallpaper ? "已启用手机壁纸" : "启用手机壁纸"
+                store.appConfig.enableMobileWallpaper
+                  ? "已启用手机壁纸"
+                  : "启用手机壁纸"
               }}</span>
             </button>
 
@@ -686,14 +731,18 @@ onMounted(() => {
               <!-- Set as Default Overlay -->
               <div
                 class="absolute inset-0 flex items-center justify-center bg-black/50 text-white text-lg font-bold opacity-0 group-hover:opacity-100 transition-opacity z-10"
-                @click="selectWallpaper(img, activeTab === 'pc' ? 'pc' : 'mobile')"
+                @click="
+                  selectWallpaper(img, activeTab === 'pc' ? 'pc' : 'mobile')
+                "
               >
                 设为默认壁纸
               </div>
 
               <!-- Delete Button -->
               <button
-                @click.stop="handleDelete(img, activeTab === 'pc' ? 'pc' : 'mobile')"
+                @click.stop="
+                  handleDelete(img, activeTab === 'pc' ? 'pc' : 'mobile')
+                "
                 class="absolute top-2 right-2 p-1.5 bg-red-500 text-white rounded-lg opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600 shadow-sm z-20"
                 title="删除"
               >
@@ -717,13 +766,20 @@ onMounted(() => {
 
           <!-- API Management -->
           <div v-if="activeTab === 'api'" class="space-y-6 p-1">
-            <div class="bg-blue-50 text-blue-800 p-4 rounded-xl text-sm leading-relaxed">
+            <div
+              class="bg-blue-50 text-blue-800 p-4 rounded-xl text-sm leading-relaxed"
+            >
               在此处可以直接输入图片的 URL 地址，或使用第三方随机壁纸 API。
-              设置后，每次刷新页面可能会根据 API 返回不同的图片（取决于 API 行为）。
+              设置后，每次刷新页面可能会根据 API 返回不同的图片（取决于 API
+              行为）。
             </div>
 
-            <div class="border border-gray-200 rounded-xl bg-white p-6 shadow-sm">
-              <h4 class="text-sm font-bold text-gray-800 mb-4 flex items-center gap-2">
+            <div
+              class="border border-gray-200 rounded-xl bg-white p-6 shadow-sm"
+            >
+              <h4
+                class="text-sm font-bold text-gray-800 mb-4 flex items-center gap-2"
+              >
                 <span>🔗</span> 自定义壁纸接口
               </h4>
 
@@ -732,7 +788,11 @@ onMounted(() => {
                 <div v-if="customApiUrl" class="grid grid-cols-2 gap-4">
                   <!-- PC Preview -->
                   <div class="space-y-2">
-                    <div class="text-[10px] text-gray-500 text-center font-bold">PC 端预览</div>
+                    <div
+                      class="text-[10px] text-gray-500 text-center font-bold"
+                    >
+                      PC 端预览
+                    </div>
                     <div
                       class="relative h-48 w-full rounded-lg overflow-hidden border border-gray-200 bg-gray-100 group"
                     >
@@ -784,7 +844,11 @@ onMounted(() => {
 
                   <!-- Mobile Preview -->
                   <div class="space-y-2">
-                    <div class="text-[10px] text-gray-500 text-center font-bold">手机端预览</div>
+                    <div
+                      class="text-[10px] text-gray-500 text-center font-bold"
+                    >
+                      手机端预览
+                    </div>
                     <div
                       class="relative h-48 w-full flex justify-center rounded-lg border border-gray-200 bg-gray-100 overflow-hidden"
                     >
@@ -849,7 +913,10 @@ onMounted(() => {
                       placeholder="https://example.com/image.jpg 或 随机图片API"
                     />
                     <button
-                      @click="customApiUrl = customApiUrl.split('?')[0] + '?t=' + Date.now()"
+                      @click="
+                        customApiUrl =
+                          customApiUrl.split('?')[0] + '?t=' + Date.now()
+                      "
                       class="px-3 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-lg border border-gray-200 transition-colors"
                       title="刷新预览 (追加时间戳)"
                     >
@@ -869,12 +936,16 @@ onMounted(() => {
                   </button>
                 </div>
 
-                <div class="pt-4 flex items-center gap-3 border-t border-gray-100 mt-4">
+                <div
+                  class="pt-4 flex items-center gap-3 border-t border-gray-100 mt-4"
+                >
                   <button
                     @click="applyCustomApi('pc')"
                     class="flex-1 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-lg shadow-sm transition-all active:scale-95"
                     :disabled="!customApiUrl"
-                    :class="!customApiUrl ? 'opacity-50 cursor-not-allowed' : ''"
+                    :class="
+                      !customApiUrl ? 'opacity-50 cursor-not-allowed' : ''
+                    "
                   >
                     应用到 PC 壁纸
                   </button>
@@ -882,7 +953,9 @@ onMounted(() => {
                     @click="applyCustomApi('mobile')"
                     class="flex-1 px-4 py-2.5 bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 text-sm font-bold rounded-lg shadow-sm transition-all active:scale-95"
                     :disabled="!customApiUrl"
-                    :class="!customApiUrl ? 'opacity-50 cursor-not-allowed' : ''"
+                    :class="
+                      !customApiUrl ? 'opacity-50 cursor-not-allowed' : ''
+                    "
                   >
                     应用到 手机壁纸
                   </button>
@@ -923,7 +996,9 @@ onMounted(() => {
           </div>
           <div>
             <h3 class="text-lg font-bold text-gray-900 mb-2">提示</h3>
-            <p class="text-sm text-gray-600 leading-relaxed">{{ confirmMessage }}</p>
+            <p class="text-sm text-gray-600 leading-relaxed">
+              {{ confirmMessage }}
+            </p>
           </div>
         </div>
         <div class="flex justify-end gap-3">

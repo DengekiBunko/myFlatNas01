@@ -10,12 +10,19 @@ const store = useMainStore();
 const isFocused = ref(false);
 
 const localData = ref("");
-const localBackup = useStorage<string>(`flatnas-memo-backup-${props.widget.id}`, "");
+const localBackup = useStorage<string>(
+  `flatnas-memo-backup-${props.widget.id}`,
+  "",
+);
 let suppressSave = false;
 
 const autoSave = useDebounceFn(async () => {
   if (!store.isLogged) return;
-  Reflect.set(props.widget as unknown as Record<string, unknown>, "data", localData.value);
+  Reflect.set(
+    props.widget as unknown as Record<string, unknown>,
+    "data",
+    localData.value,
+  );
   await store.saveWidget(props.widget.id, localData.value);
   store.socket.emit("memo:update", {
     token: store.token || localStorage.getItem("flat-nas-token"),
@@ -59,7 +66,10 @@ watch(
   <div
     class="w-full h-full p-4 rounded-2xl backdrop-blur border border-white/10 relative group"
     :class="!widget.textColor ? 'text-gray-700' : ''"
-    :style="{ backgroundColor: `rgba(254, 249, 195, ${widget.opacity ?? 0.9})`, color: widget.textColor }"
+    :style="{
+      backgroundColor: `rgba(254, 249, 195, ${widget.opacity ?? 0.9})`,
+      color: widget.textColor,
+    }"
   >
     <textarea
       :readonly="!store.isLogged"

@@ -6,7 +6,9 @@
     @touchstart.stop
     @pointerdown.stop
   >
-    <div class="mb-2 text-xs font-bold text-gray-500 flex justify-between items-center">
+    <div
+      class="mb-2 text-xs font-bold text-gray-500 flex justify-between items-center"
+    >
       <span>调整尺寸</span>
       <span class="text-blue-600">{{ currentCols }} x {{ currentRows }}</span>
     </div>
@@ -27,55 +29,55 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed } from "vue";
 
 const props = defineProps<{
-  currentCol?: number
-  currentRow?: number
-}>()
+  currentCol?: number;
+  currentRow?: number;
+}>();
 
-const emit = defineEmits(['select'])
+const emit = defineEmits(["select"]);
 
-const hoverIndex = ref<number | null>(null)
+const hoverIndex = ref<number | null>(null);
 
 const getCoords = (i: number) => {
   // i is 1..16
   // row is ceil(i / 4)
   // col is (i - 1) % 4 + 1
-  const r = Math.ceil(i / 4)
-  const c = ((i - 1) % 4) + 1
-  return { c, r }
-}
+  const r = Math.ceil(i / 4);
+  const c = ((i - 1) % 4) + 1;
+  return { c, r };
+};
 
 const currentCols = computed(() => {
   if (hoverIndex.value !== null) {
-    return getCoords(hoverIndex.value).c
+    return getCoords(hoverIndex.value).c;
   }
-  return props.currentCol || 1
-})
+  return props.currentCol || 1;
+});
 
 const currentRows = computed(() => {
   if (hoverIndex.value !== null) {
-    return getCoords(hoverIndex.value).r
+    return getCoords(hoverIndex.value).r;
   }
-  return props.currentRow || 1
-})
+  return props.currentRow || 1;
+});
 
 const getCellClass = (i: number) => {
-  const { c, r } = getCoords(i)
-  const targetC = currentCols.value
-  const targetR = currentRows.value
+  const { c, r } = getCoords(i);
+  const targetC = currentCols.value;
+  const targetR = currentRows.value;
 
   if (c <= targetC && r <= targetR) {
-    return 'bg-blue-500 border-blue-600 scale-105'
+    return "bg-blue-500 border-blue-600 scale-105";
   }
-  return 'bg-gray-50 border-gray-200 hover:bg-blue-50 hover:border-blue-200'
-}
+  return "bg-gray-50 border-gray-200 hover:bg-blue-50 hover:border-blue-200";
+};
 
 const selectSize = (i: number) => {
-  const { c, r } = getCoords(i)
-  emit('select', { colSpan: c, rowSpan: r })
-}
+  const { c, r } = getCoords(i);
+  emit("select", { colSpan: c, rowSpan: r });
+};
 </script>
 
 <style scoped>

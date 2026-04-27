@@ -20,7 +20,8 @@ const filteredData = computed(() => {
       const catMatches = cat.title.toLowerCase().includes(query);
       const matchingChildren = cat.children.filter(
         (item: BookmarkItem) =>
-          item.title.toLowerCase().includes(query) || item.url.toLowerCase().includes(query),
+          item.title.toLowerCase().includes(query) ||
+          item.url.toLowerCase().includes(query),
       );
 
       if (catMatches || matchingChildren.length > 0) {
@@ -31,7 +32,9 @@ const filteredData = computed(() => {
       }
       return null;
     })
-    .filter((cat: BookmarkCategory | null) => cat !== null) as BookmarkCategory[];
+    .filter(
+      (cat: BookmarkCategory | null) => cat !== null,
+    ) as BookmarkCategory[];
 });
 
 // Local Backup
@@ -49,7 +52,10 @@ watch(
 );
 
 onMounted(() => {
-  if ((!props.widget.data || props.widget.data.length === 0) && localBackup.value.length > 0) {
+  if (
+    (!props.widget.data || props.widget.data.length === 0) &&
+    localBackup.value.length > 0
+  ) {
     props.widget.data = localBackup.value;
   }
 });
@@ -164,7 +170,9 @@ const autoFetchIcon = async () => {
   isFetching.value = true;
 
   try {
-    const res = await fetch(`/api/fetch-meta?url=${encodeURIComponent(newUrl.value)}`);
+    const res = await fetch(
+      `/api/fetch-meta?url=${encodeURIComponent(newUrl.value)}`,
+    );
     if (res.ok) {
       const data = await res.json();
       if (data.title) newTitle.value = data.title;
@@ -194,7 +202,11 @@ const startAdd = (e: MouseEvent, cat: BookmarkCategory) => {
   newIcon.value = "";
 };
 
-const startEdit = (e: MouseEvent, cat: BookmarkCategory, link: BookmarkItem) => {
+const startEdit = (
+  e: MouseEvent,
+  cat: BookmarkCategory,
+  link: BookmarkItem,
+) => {
   activeCategoryId.value = cat.id;
   activeCategory.value = cat;
 
@@ -227,7 +239,9 @@ const confirmSubmit = () => {
     }
 
     if (editingLinkId.value) {
-      const target = cat.children.find((l: BookmarkItem) => l.id === editingLinkId.value);
+      const target = cat.children.find(
+        (l: BookmarkItem) => l.id === editingLinkId.value,
+      );
       if (target) {
         target.title = newTitle.value;
         target.url = finalUrl;
@@ -259,7 +273,9 @@ const deleteItem = (catId: string, linkId?: string) => {
 
   if (!props.widget.data) return;
 
-  const catIndex = props.widget.data.findIndex((c: BookmarkCategory) => c.id === catId);
+  const catIndex = props.widget.data.findIndex(
+    (c: BookmarkCategory) => c.id === catId,
+  );
   if (catIndex === -1) return;
 
   if (linkId) {
@@ -374,7 +390,9 @@ const openUrl = (url: string) => {
       </div>
 
       <div v-for="cat in filteredData" :key="cat.id">
-        <div class="flex items-center justify-between mb-3 group/cat border-b border-gray-100 pb-1">
+        <div
+          class="flex items-center justify-between mb-3 group/cat border-b border-gray-100 pb-1"
+        >
           <span
             class="font-bold text-sm flex items-center gap-1 cursor-pointer select-none"
             :class="!widget.textColor ? 'text-gray-600' : ''"
@@ -397,7 +415,10 @@ const openUrl = (url: string) => {
             >
               + 添加
             </button>
-            <button @click="deleteItem(cat.id)" class="text-gray-300 hover:text-red-500 text-xs">
+            <button
+              @click="deleteItem(cat.id)"
+              class="text-gray-300 hover:text-red-500 text-xs"
+            >
               删除分类
             </button>
           </div>
@@ -465,7 +486,11 @@ const openUrl = (url: string) => {
     <div
       v-if="activeCategory"
       class="fixed p-4 bg-white rounded-xl border border-blue-200 shadow-xl z-[9999]"
-      :style="{ top: popupPos.y + 'px', left: popupPos.x + 'px', width: '320px' }"
+      :style="{
+        top: popupPos.y + 'px',
+        left: popupPos.x + 'px',
+        width: '320px',
+      }"
       @click.stop
     >
       <div class="text-xs font-bold text-blue-500 mb-2">
@@ -501,7 +526,11 @@ const openUrl = (url: string) => {
           <div
             class="w-8 h-8 rounded bg-gray-100 flex items-center justify-center border overflow-hidden shrink-0"
           >
-            <img v-if="newIcon" :src="newIcon" class="w-full h-full object-cover" />
+            <img
+              v-if="newIcon"
+              :src="newIcon"
+              class="w-full h-full object-cover"
+            />
             <span v-else class="text-xs text-gray-300">icon</span>
           </div>
           <input

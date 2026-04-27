@@ -52,11 +52,15 @@ onUnmounted(() => {
 });
 
 // Digital Logic
-const timeStr = computed(() => now.value.toLocaleTimeString("zh-CN", { hour12: false }));
+const timeStr = computed(() =>
+  now.value.toLocaleTimeString("zh-CN", { hour12: false }),
+);
 const dateStr = computed(() => now.value.toLocaleDateString());
 
 // Analog Logic
-const seconds = computed(() => now.value.getSeconds() + now.value.getMilliseconds() / 1000);
+const seconds = computed(
+  () => now.value.getSeconds() + now.value.getMilliseconds() / 1000,
+);
 const minutes = computed(() => now.value.getMinutes() + seconds.value / 60);
 const hours = computed(() => (now.value.getHours() % 12) + minutes.value / 60);
 
@@ -82,7 +86,7 @@ const hourDeg = computed(() => hours.value * 30);
           : widget.data?.style === 'retro'
             ? `rgba(232, 220, 196, ${widget.opacity ?? 1})`
             : `rgba(255, 255, 255, ${widget.opacity ?? 0.9})`,
-      color: widget.textColor
+      color: widget.textColor,
     }"
   >
     <!-- Toggle Button -->
@@ -125,7 +129,14 @@ const hourDeg = computed(() => hours.value * 30);
       <div class="relative w-full max-w-[140px] aspect-square">
         <!-- Clock Face -->
         <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-md">
-          <circle cx="50" cy="50" r="48" fill="white" stroke="#e5e7eb" stroke-width="2" />
+          <circle
+            cx="50"
+            cy="50"
+            r="48"
+            fill="white"
+            stroke="#e5e7eb"
+            stroke-width="2"
+          />
 
           <!-- Hour Markers -->
           <g v-for="i in 12" :key="i" :transform="`rotate(${i * 30} 50 50)`">
@@ -188,12 +199,31 @@ const hourDeg = computed(() => hours.value * 30);
         <div
           class="absolute -top-1 left-1/2 -translate-x-1/2 w-4 h-4 border-2 border-[#8b5a2b] rounded-full z-0"
         ></div>
-        <div class="absolute -top-0.5 left-1/2 -translate-x-1/2 w-2 h-1 bg-[#8b5a2b] z-0"></div>
+        <div
+          class="absolute -top-0.5 left-1/2 -translate-x-1/2 w-2 h-1 bg-[#8b5a2b] z-0"
+        ></div>
 
-        <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-lg relative z-10">
+        <svg
+          viewBox="0 0 100 100"
+          class="w-full h-full drop-shadow-lg relative z-10"
+        >
           <!-- Outer Rim -->
-          <circle cx="50" cy="50" r="48" fill="#fcf8ed" stroke="#8b5a2b" stroke-width="3" />
-          <circle cx="50" cy="50" r="45" fill="none" stroke="#d4b483" stroke-width="1" />
+          <circle
+            cx="50"
+            cy="50"
+            r="48"
+            fill="#fcf8ed"
+            stroke="#8b5a2b"
+            stroke-width="3"
+          />
+          <circle
+            cx="50"
+            cy="50"
+            r="45"
+            fill="none"
+            stroke="#d4b483"
+            stroke-width="1"
+          />
 
           <!-- Roman Numerals (Simplified) -->
           <text
@@ -222,13 +252,28 @@ const hourDeg = computed(() => hours.value * 30);
           </text>
 
           <!-- Decorative inner circle -->
-          <circle cx="50" cy="50" r="25" fill="none" stroke="#e8dcc4" stroke-width="0.5" />
+          <circle
+            cx="50"
+            cy="50"
+            r="25"
+            fill="none"
+            stroke="#e8dcc4"
+            stroke-width="0.5"
+          />
 
           <!-- Hands (Ornate) -->
           <!-- Hour -->
-          <path d="M48,50 L50,28 L52,50 Z" fill="#2c1810" :transform="`rotate(${hourDeg} 50 50)`" />
+          <path
+            d="M48,50 L50,28 L52,50 Z"
+            fill="#2c1810"
+            :transform="`rotate(${hourDeg} 50 50)`"
+          />
           <!-- Minute -->
-          <path d="M49,50 L50,18 L51,50 Z" fill="#2c1810" :transform="`rotate(${minDeg} 50 50)`" />
+          <path
+            d="M49,50 L50,18 L51,50 Z"
+            fill="#2c1810"
+            :transform="`rotate(${minDeg} 50 50)`"
+          />
           <!-- Second -->
           <line
             x1="50"

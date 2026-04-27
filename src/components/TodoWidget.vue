@@ -34,7 +34,10 @@ const autoSave = useDebounceFn(async () => {
 }, 500);
 
 // 本地持久化备份：防止网络断开时数据丢失
-const localBackup = useStorage<TodoItem[]>(`flatnas-todo-backup-${props.widget.id}`, []);
+const localBackup = useStorage<TodoItem[]>(
+  `flatnas-todo-backup-${props.widget.id}`,
+  [],
+);
 
 watch(
   () => props.widget.data,
@@ -47,7 +50,10 @@ watch(
 
 onMounted(() => {
   // 如果服务端数据为空，但本地有备份，则恢复备份
-  if ((!props.widget.data || props.widget.data.length === 0) && localBackup.value.length > 0) {
+  if (
+    (!props.widget.data || props.widget.data.length === 0) &&
+    localBackup.value.length > 0
+  ) {
     props.widget.data = localBackup.value;
   }
 });
@@ -60,7 +66,11 @@ const handleSave = () => {
 const add = () => {
   if (!newItem.value) return;
   if (!props.widget.data) props.widget.data = [];
-  props.widget.data.push({ id: Date.now().toString(), text: newItem.value, done: false });
+  props.widget.data.push({
+    id: Date.now().toString(),
+    text: newItem.value,
+    done: false,
+  });
   newItem.value = "";
   handleSave();
 };
@@ -74,9 +84,13 @@ const remove = (index: number) => {
 <template>
   <div
     class="w-full h-full backdrop-blur-md border border-white/40 rounded-2xl flex flex-col overflow-hidden p-3"
-    :style="{ backgroundColor: `rgba(255, 255, 255, ${widget.opacity ?? 0.9})` }"
+    :style="{
+      backgroundColor: `rgba(255, 255, 255, ${widget.opacity ?? 0.9})`,
+    }"
   >
-    <div class="font-bold text-gray-800 text-xs mb-2 flex justify-between items-center">
+    <div
+      class="font-bold text-gray-800 text-xs mb-2 flex justify-between items-center"
+    >
       <div class="flex items-center gap-2">
         <span>✅ 待办</span>
         <span
@@ -87,12 +101,19 @@ const remove = (index: number) => {
         </span>
       </div>
       <span class="text-[10px] text-gray-400"
-        >{{ widget.data?.filter((i: TodoItem) => !i.done).length || 0 }} 待完成</span
+        >{{
+          widget.data?.filter((i: TodoItem) => !i.done).length || 0
+        }}
+        待完成</span
       >
     </div>
 
     <div class="flex-1 overflow-y-auto space-y-1 scrollbar-hide">
-      <div v-for="(item, idx) in widget.data" :key="item.id" class="flex items-start gap-2 group">
+      <div
+        v-for="(item, idx) in widget.data"
+        :key="item.id"
+        class="flex items-start gap-2 group"
+      >
         <input
           type="checkbox"
           v-model="item.done"
@@ -111,7 +132,10 @@ const remove = (index: number) => {
           删除
         </button>
       </div>
-      <div v-if="!widget.data?.length" class="text-xs text-gray-400 text-center py-2">
+      <div
+        v-if="!widget.data?.length"
+        class="text-xs text-gray-400 text-center py-2"
+      >
         无待办事项
       </div>
     </div>

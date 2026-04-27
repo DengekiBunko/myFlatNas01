@@ -12,7 +12,8 @@ const isEditing = ref(false);
 
 // Default data if empty
 const htmlContent = ref(
-  props.widget.data?.html || '<div class="my-component">Hello Custom Widget</div>',
+  props.widget.data?.html ||
+    '<div class="my-component">Hello Custom Widget</div>',
 );
 const cssContent = ref(
   props.widget.data?.css || ".my-component { color: blue; font-weight: bold; }",
@@ -129,8 +130,12 @@ watch([htmlContent, cssContent], () => {
         stroke-linecap="round"
         stroke-linejoin="round"
       >
-        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+        <path
+          d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"
+        ></path>
+        <path
+          d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"
+        ></path>
       </svg>
     </button>
 
@@ -146,7 +151,12 @@ watch([htmlContent, cssContent], () => {
             class="cursor-pointer px-2 py-1 bg-gray-100 hover:bg-gray-200 rounded text-xs flex items-center gap-1 text-gray-900"
           >
             <span>📂 导入</span>
-            <input type="file" accept=".json,.txt" class="hidden" @change="handleFileUpload" />
+            <input
+              type="file"
+              accept=".json,.txt"
+              class="hidden"
+              @change="handleFileUpload"
+            />
           </label>
           <button
             @click="save"

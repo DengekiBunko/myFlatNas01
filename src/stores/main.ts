@@ -55,7 +55,9 @@ export const useMainStore = defineStore("main", () => {
   const isExpandedMode = ref(false);
 
   const getHeaders = () => {
-    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+    };
     if (token.value) {
       headers["Authorization"] = `Bearer ${token.value}`;
     }
@@ -87,7 +89,9 @@ export const useMainStore = defineStore("main", () => {
   const checkUpdate = async () => {
     try {
       // Use Gitee tags API to avoid connection issues in China
-      const res = await fetch("https://gitee.com/api/v5/repos/gjx0808/FlatNas/tags");
+      const res = await fetch(
+        "https://gitee.com/api/v5/repos/gjx0808/FlatNas/tags",
+      );
       if (res.ok) {
         const data = await res.json();
         if (data.length > 0) {
@@ -148,8 +152,18 @@ export const useMainStore = defineStore("main", () => {
         label: "Google",
         urlTemplate: "https://www.google.com/search?q={q}",
       },
-      { id: "bing", key: "bing", label: "Bing", urlTemplate: "https://cn.bing.com/search?q={q}" },
-      { id: "baidu", key: "baidu", label: "百度", urlTemplate: "https://www.baidu.com/s?wd={q}" },
+      {
+        id: "bing",
+        key: "bing",
+        label: "Bing",
+        urlTemplate: "https://cn.bing.com/search?q={q}",
+      },
+      {
+        id: "baidu",
+        key: "baidu",
+        label: "百度",
+        urlTemplate: "https://www.baidu.com/s?wd={q}",
+      },
     ],
     defaultSearchEngine: "google",
     rememberLastEngine: true,
@@ -239,12 +253,15 @@ export const useMainStore = defineStore("main", () => {
       const cachedUser = cache.username || "";
       const currentUser = username.value || "";
       // Allow loading 'admin' cache if current user is empty (guest mode / initial load)
-      const isMatch = cachedUser === currentUser || (currentUser === "" && cachedUser === "admin");
+      const isMatch =
+        cachedUser === currentUser ||
+        (currentUser === "" && cachedUser === "admin");
       if (!isMatch) return false;
 
       if (cache.groups) groups.value = cache.groups;
       if (cache.widgets) widgets.value = cache.widgets;
-      if (cache.appConfig) appConfig.value = { ...appConfig.value, ...cache.appConfig };
+      if (cache.appConfig)
+        appConfig.value = { ...appConfig.value, ...cache.appConfig };
       if (cache.rssFeeds) rssFeeds.value = cache.rssFeeds;
       if (cache.rssCategories) rssCategories.value = cache.rssCategories;
 
@@ -276,16 +293,34 @@ export const useMainStore = defineStore("main", () => {
         localStorage.setItem("flat-nas-username", data.username);
       }
 
-      if (data.items && data.items.length > 0 && (!data.groups || data.groups.length === 0)) {
-        groups.value = [{ id: Date.now().toString(), title: "默认分组", items: data.items }];
+      if (
+        data.items &&
+        data.items.length > 0 &&
+        (!data.groups || data.groups.length === 0)
+      ) {
+        groups.value = [
+          { id: Date.now().toString(), title: "默认分组", items: data.items },
+        ];
         saveData();
       } else if (data.groups) {
         groups.value = data.groups;
         if (groups.value.length === 0) {
-          groups.value.push({ id: "g1", title: "常用", items: createDefaultItems(), preset: true });
+          groups.value.push({
+            id: "g1",
+            title: "常用",
+            items: createDefaultItems(),
+            preset: true,
+          });
         }
       } else {
-        groups.value = [{ id: "g1", title: "常用", items: createDefaultItems(), preset: true }];
+        groups.value = [
+          {
+            id: "g1",
+            title: "常用",
+            items: createDefaultItems(),
+            preset: true,
+          },
+        ];
       }
 
       if (Array.isArray(data.widgets)) {
@@ -305,7 +340,9 @@ export const useMainStore = defineStore("main", () => {
         }
 
         // 2. 从列表中移除所有相关的组件 (防止重复或 ID 冲突)
-        widgets.value = widgets.value.filter((w) => w.id !== "docker" && w.type !== "docker");
+        widgets.value = widgets.value.filter(
+          (w) => w.id !== "docker" && w.type !== "docker",
+        );
 
         // 3. 准备最终的 Docker 组件
         let finalDockerWidget: WidgetConfig;
@@ -316,10 +353,14 @@ export const useMainStore = defineStore("main", () => {
           finalDockerWidget.id = "docker";
           finalDockerWidget.type = "docker";
           // 确保关键属性存在，防止渲染错误
-          if (typeof finalDockerWidget.colSpan !== "number") finalDockerWidget.colSpan = 1;
-          if (typeof finalDockerWidget.rowSpan !== "number") finalDockerWidget.rowSpan = 1;
-          if (typeof finalDockerWidget.enable !== "boolean") finalDockerWidget.enable = false;
-          if (typeof finalDockerWidget.isPublic !== "boolean") finalDockerWidget.isPublic = true;
+          if (typeof finalDockerWidget.colSpan !== "number")
+            finalDockerWidget.colSpan = 1;
+          if (typeof finalDockerWidget.rowSpan !== "number")
+            finalDockerWidget.rowSpan = 1;
+          if (typeof finalDockerWidget.enable !== "boolean")
+            finalDockerWidget.enable = false;
+          if (typeof finalDockerWidget.isPublic !== "boolean")
+            finalDockerWidget.isPublic = true;
         } else {
           // 不存在则创建默认的
           finalDockerWidget = {
@@ -356,9 +397,30 @@ export const useMainStore = defineStore("main", () => {
       } else {
         // Default widgets if empty
         widgets.value = [
-          { id: "w1", type: "clock", enable: true, colSpan: 1, rowSpan: 1, isPublic: true },
-          { id: "w2", type: "weather", enable: true, colSpan: 1, rowSpan: 1, isPublic: true },
-          { id: "w3", type: "calendar", enable: true, colSpan: 1, rowSpan: 1, isPublic: true },
+          {
+            id: "w1",
+            type: "clock",
+            enable: true,
+            colSpan: 1,
+            rowSpan: 1,
+            isPublic: true,
+          },
+          {
+            id: "w2",
+            type: "weather",
+            enable: true,
+            colSpan: 1,
+            rowSpan: 1,
+            isPublic: true,
+          },
+          {
+            id: "w3",
+            type: "calendar",
+            enable: true,
+            colSpan: 1,
+            rowSpan: 1,
+            isPublic: true,
+          },
           { id: "w5", type: "search", enable: true, isPublic: true },
           { id: "w7", type: "quote", enable: true, isPublic: true },
           {
@@ -370,8 +432,22 @@ export const useMainStore = defineStore("main", () => {
             isPublic: true,
           },
           { id: "sidebar", type: "sidebar", enable: false, isPublic: true },
-          { id: "memo", type: "memo", enable: true, colSpan: 1, rowSpan: 1, isPublic: true },
-          { id: "todo", type: "todo", enable: true, colSpan: 1, rowSpan: 1, isPublic: true },
+          {
+            id: "memo",
+            type: "memo",
+            enable: true,
+            colSpan: 1,
+            rowSpan: 1,
+            isPublic: true,
+          },
+          {
+            id: "todo",
+            type: "todo",
+            enable: true,
+            colSpan: 1,
+            rowSpan: 1,
+            isPublic: true,
+          },
           {
             id: "calculator",
             type: "calculator",
@@ -380,16 +456,42 @@ export const useMainStore = defineStore("main", () => {
             rowSpan: 1,
             isPublic: true,
           },
-          { id: "ip", type: "ip", enable: true, colSpan: 1, rowSpan: 1, isPublic: true },
-          { id: "hot", type: "hot", enable: true, colSpan: 1, rowSpan: 1, isPublic: true },
-          { id: "player", type: "player", enable: true, colSpan: 2, rowSpan: 1, isPublic: true },
+          {
+            id: "ip",
+            type: "ip",
+            enable: true,
+            colSpan: 1,
+            rowSpan: 1,
+            isPublic: true,
+          },
+          {
+            id: "hot",
+            type: "hot",
+            enable: true,
+            colSpan: 1,
+            rowSpan: 1,
+            isPublic: true,
+          },
+          {
+            id: "player",
+            type: "player",
+            enable: true,
+            colSpan: 2,
+            rowSpan: 1,
+            isPublic: true,
+          },
         ];
       }
 
-      if (data.appConfig) appConfig.value = { ...appConfig.value, ...data.appConfig };
-      if (!appConfig.value.background) appConfig.value.background = "/default-wallpaper.svg";
+      if (data.appConfig)
+        appConfig.value = { ...appConfig.value, ...data.appConfig };
+      if (!appConfig.value.background)
+        appConfig.value.background = "/default-wallpaper.svg";
 
-      if (!appConfig.value.searchEngines || appConfig.value.searchEngines.length === 0) {
+      if (
+        !appConfig.value.searchEngines ||
+        appConfig.value.searchEngines.length === 0
+      ) {
         appConfig.value.searchEngines = [
           {
             id: "google",
@@ -411,7 +513,8 @@ export const useMainStore = defineStore("main", () => {
           },
         ];
       }
-      if (!appConfig.value.defaultSearchEngine) appConfig.value.defaultSearchEngine = "google";
+      if (!appConfig.value.defaultSearchEngine)
+        appConfig.value.defaultSearchEngine = "google";
       if (typeof appConfig.value.rememberLastEngine !== "boolean")
         appConfig.value.rememberLastEngine = true;
 
@@ -645,7 +748,9 @@ export const useMainStore = defineStore("main", () => {
 
   const addUser = async (usr: string, pwd: string) => {
     try {
-      const headers: Record<string, string> = { "Content-Type": "application/json" };
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+      };
       if (token.value) headers["Authorization"] = `Bearer ${token.value}`;
       const res = await fetch("/api/admin/users", {
         method: "POST",
@@ -670,23 +775,6 @@ export const useMainStore = defineStore("main", () => {
       });
       if (res.ok) return true;
       throw new Error("Delete failed");
-    } catch (e) {
-      throw e;
-    }
-  };
-
-  const uploadLicense = async (key: string) => {
-    try {
-      const headers: Record<string, string> = { "Content-Type": "application/json" };
-      if (token.value) headers["Authorization"] = `Bearer ${token.value}`;
-      const res = await fetch("/api/admin/license", {
-        method: "POST",
-        headers,
-        body: JSON.stringify({ key }),
-      });
-      if (res.ok) return true;
-      const data = await res.json();
-      throw new Error(data.error || "Upload license failed");
     } catch (e) {
       throw e;
     }
@@ -718,13 +806,15 @@ export const useMainStore = defineStore("main", () => {
   watch(
     () => appConfig.value.iconShape,
     (val) => {
-      if (typeof val === "string") localStorage.setItem("flat-nas-icon-shape", val);
+      if (typeof val === "string")
+        localStorage.setItem("flat-nas-icon-shape", val);
     },
   );
   watch(
     () => appConfig.value.cardBgColor,
     (val) => {
-      if (typeof val === "string") localStorage.setItem("flat-nas-card-bg-color", val);
+      if (typeof val === "string")
+        localStorage.setItem("flat-nas-card-bg-color", val);
     },
   );
 
@@ -808,7 +898,6 @@ export const useMainStore = defineStore("main", () => {
     fetchUsers,
     addUser,
     deleteUser,
-    uploadLicense,
     luckyStunData,
     fetchLuckyStunData,
   };
